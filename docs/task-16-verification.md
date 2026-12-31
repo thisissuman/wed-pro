@@ -155,3 +155,5 @@ Ran an isolated production build against a disposable local Supabase stack with 
 ### Ruby Royale personal animation isolation
 
 Local production build, typecheck, lint, 21 contract checks and 18 mobile Chromium/WebKit Ruby demo checks passed. The old static URL and malformed ticket returned 404. A local simulated published snapshot served all 100 byte-identical frames and excluded a different invitation ID. Invalid numbers and expired or malformed paths returned 404. Both browser engines passed scrolling to the end, skipping to the letter and reduced-motion poster checks. A separate Chromium test intercepted authentication and draft creation and verified reserved and ordinary picker IDs. No real draft was created or published. Production bundling, actual guest links and device playback remain unverified.
+
+PR #22 initially stopped at Chromium installation on Ubuntu 26.04. Pinned CI to Ubuntu 24.04 and supplied explicit route parameters for pre-build type checking. Local TypeScript and targeted ESLint passed.

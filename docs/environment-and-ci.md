@@ -66,3 +66,5 @@ The runner loads app credentials privately but never infers permission from them
 ## Browser runtime location
 
 Playwright scripts now respect PLAYWRIGHT_BROWSERS_PATH rather than overwriting it. A local `npx playwright install chromium firefox webkit` uses the normal user cache; `npm run test:e2e` uses that same cache unless the variable is set. CI explicitly sets PLAYWRIGHT_BROWSERS_PATH=0 for its package-local Chromium installation. Do not install into one location and run from another. Tests can use PLAYWRIGHT_BASE_URL for an already-running production build; task 16 used port 3100 with harmless Supabase placeholders, leaving the user's port 3000 untouched.
+
+The CI runner uses Ubuntu 24.04 because Playwright 1.60.0 cannot install Chromium dependencies on Ubuntu 26.04. TypeScript runs before the Next.js build, so route handlers must work without generated route types.
