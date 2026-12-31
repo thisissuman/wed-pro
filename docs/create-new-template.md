@@ -1,6 +1,6 @@
 # Future template development
 
-The current product has three supported designs: Royal Rajputana, Floral Elegance and Royal 3D Wedding Cinema. Adding another template is outside tasks 01–16. This guide describes future authorized work, not a request to create a new template or execute checks during the current implementation-only phase.
+Source includes Royal Rajputana, Floral Elegance, Royal 3D Wedding Cinema and Ruby Royale. See the [database rollout](../supabase-db.md#ruby-royale-rollout) before deploying Ruby Royale.
 
 ## Architecture
 
@@ -21,4 +21,4 @@ Use TemplateThemeProvider's isolated palette/on-image tokens and compensate acti
 | [Overlays](accessible-overlays.md), [polish](mobile-motion-theme-and-demos.md) | Focus, motion, theme, mobile and demos |
 | [Environment/CI](environment-and-ci.md), [pending verification](pending-verification.md) | Commands, prerequisites and coverage gaps |
 
-Existing designs supply patterns, not proof a new template is already validated. Current specs are free-beta, editor-validation and royal-3d-cinema; there is no full authenticated lifecycle/new-template suite. Do not rely on an existing smoke pass to cover a new design. Appropriate test authoring/execution, mobile/accessibility/SSR/bundle and published share verification belong to an authorized verification stage. During the current roadmap, all of those remain deferred to task 16.
+Extend the template coverage in `tests/e2e/ui-contracts.spec.ts` and `tests/live/editor-provider.spec.ts`. Run public checks after changes. Run authenticated checks only on an explicitly designated disposable target with the applicable migrations. Record results and remaining manual cases in [verification evidence](task-16-verification.md).

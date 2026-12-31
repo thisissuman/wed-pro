@@ -45,5 +45,16 @@ export default async function PreviewPage({ params }: PreviewPageProps) {
     templateId,
   );
 
+  if (templateId === "ruby-royale") {
+    const { bride, groom } = previewData.couple;
+    // Look up the sample venue by name and address instead of the approximate demo pin.
+    previewData.venue = { ...previewData.venue, coordinates: undefined };
+    previewData.couple = {
+      ...previewData.couple,
+      bride: { ...bride, photo: "/media/ruby-royale/bride.webp" },
+      groom: { ...groom, photo: "/media/ruby-royale/groom.webp" },
+    };
+  }
+
   return <TemplateRenderer templateId={templateId} data={previewData} isPreview />;
 }

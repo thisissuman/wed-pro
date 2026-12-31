@@ -42,7 +42,10 @@ async function fixture(templateId: TemplateId = "royal") {
   const data = createStarterWeddingData({ id, userId: ownerId, slug, templateId, now: "2030-01-01T12:00:00Z" });
   data.couple.bride.name = `Meera ${id.slice(0, 8)}`; data.couple.groom.name = `Arjun ${id.slice(0, 8)}`;
   data.venue.name = "Verification Hall"; data.venue.address = "123 Fixture Road";
-  data.events[0].venue = "Verification Hall"; data.events[0].title = "Wedding ceremony";
+  if (data.events.length) {
+    data.events[0].venue = "Verification Hall";
+    data.events[0].title = "Wedding ceremony";
+  }
   data.sections.showRSVP = false; data.demoContentAcknowledged = true;
   return must(await owner.rpc("create_invitation_draft", { p_id: id, p_slug: slug, p_template_id: templateId, p_content: data })) as InvitationRow;
 }
@@ -68,7 +71,7 @@ async function publish(page: Page, label = "Publish") {
   await page.getByRole("dialog").getByRole("button", { name: "Close", exact: true }).click();
 }
 
-for (const templateId of ["royal", "floral-elegance", "royal-3d-cinema"] as const) {
+for (const templateId of ["royal", "floral-elegance", "royal-3d-cinema", "ruby-royale"] as const) {
   test(`${templateId}: real editor save/reload/private preview/publish/public metadata/unpublish`, async ({ page, context, request }) => {
     let row = await fixture(templateId); await enter(page, context, row); await panel(page);
     const name = `Private ${randomUUID().slice(0, 8)} long wedding name`;

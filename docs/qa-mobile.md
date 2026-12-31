@@ -5,10 +5,10 @@ Task 16 assessment and the authorized release are complete with recorded limits.
 ## Environments and routes
 
 - [ ] 320/360/390px mobile widths, Android hardware/slow network, iPhone Safari, portrait/landscape, enlarged text/200% zoom, then desktop. Browser emulation does not confirm real keyboard/audio behavior.
-- [ ] `/` and `/template`: one main h1, sensible sections, factual Free Beta/cap/three-template copy, labelled examples, preview/create/contact paths and reachable 44px controls.
+- [ ] `/` and `/template`: one main h1, sensible sections, factual Free Beta/cap/four-template copy, labelled examples, preview/create/contact paths and reachable 44px controls.
 - [ ] `/dashboard`: narrow owner cards, long couple names, stable copy/open actions and quota dialog; only owner working data.
 - [ ] `/dashboard/invitations/[id]/edit`: all panels, errors/status wrapping, horizontal progress targets, desktop/mobile consistent action availability, preview containers and template typography scales.
-- [ ] `/preview/royal`, `/preview/floral-elegance`, `/preview/royal-3d-cinema`: all three bespoke designs/legacy mapping, selected runtime/server content and request-supplied future demo calendar.
+- [ ] `/preview/royal`, `/preview/floral-elegance`, `/preview/royal-3d-cinema`, `/preview/ruby-royale`: all four bespoke designs/legacy mapping, selected runtime/server content and request-supplied future demo calendar.
 - [ ] `/w/[slug]`: frozen public content/metadata, owner private edits hidden, stable suffix, unpublish 404, opener/skip/reveal alternatives and tap-first music.
 - [ ] Login/signup/OAuth/recovery: keyboard/errors/redirects and production allowlists, without inspecting personal live sessions.
 
@@ -19,6 +19,12 @@ Task 16 assessment and the authorized release are complete with recorded limits.
 - [ ] Publish summary/field errors open relevant step/accordion, with real-vs-starter guidance/demo acknowledgement and optional content remaining optional.
 - [ ] Radix initial/return focus, Tab loops, nested topmost Escape, labels/helper/errors/native selects and background/scroll isolation across crop/share/delete/unpublish/quota/navigation/gallery/mobile preview/openers.
 - [ ] Gallery touch drag/buttons/keyboard, crop focus/zoom/arrows/cancel, all target sizes including scaled templates, removed triggers and rapid close/reopen.
+
+## Ruby Royale
+
+- [ ] Verify that only names appear over the film. Tap the artwork for a burst of stars, check that the scroll shower fades at rest, then scroll forward and back through four months across a year boundary. Verify reduced motion suppresses both effects and immediately shows the letter. Check that the final day, glitter, calendar link and optional footer countdown agree.
+- [ ] Check the transition from the film to the raised letter at different text scales. Verify that both uploaded portraits replace the demo examples in a disposable invitation, and the venue map cannot take focus while the gallery is open.
+- [ ] Confirm that a new Ruby invitation has no events or RSVP step and can publish without them. Verify that editing a hidden unsafe legacy link still works.
 
 ## Media, motion and themes
 

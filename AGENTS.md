@@ -1,6 +1,6 @@
 # Project operating instructions
 
-Read this file and [canonical project context](.cursor/rules/project-context.mdc) before repository edits. Preserve unrelated work, saved invitations and the three existing template designs. Keep repeated workflows and changed contracts in this file or linked durable docs; explain unfamiliar commands in plain language. Never expose secrets, rewrite applied migrations, or push directly to main.
+Read this file and [canonical project context](.cursor/rules/project-context.mdc) before repository edits. Preserve unrelated work, saved invitations and all existing template designs. Keep repeated workflows and changed contracts in this file or linked durable docs; explain unfamiliar commands in plain language. Never expose secrets, rewrite applied migrations, or push directly to main.
 
 ## Current workflow: normal checks after changes
 
@@ -10,7 +10,7 @@ Use only explicitly identified disposable database/media setups. On 4 October 20
 
 ## Contracts to preserve
 
-- Free Beta: Royal Rajputana (`royal`), Floral Elegance (`floral-elegance`), Royal 3D Wedding Cinema (`royal-3d-cinema`); three total invitations per owner, including published ones. RSVP is WhatsApp/external link, without payments, guest storage or analytics. No fabricated testimonials or unsupported product claims.
+- Free Beta: Royal Rajputana (`royal`), Floral Elegance (`floral-elegance`), Royal 3D Wedding Cinema (`royal-3d-cinema`), Ruby Royale (`ruby-royale`, [two migrations required before release](supabase-db.md#ruby-royale-rollout)); three total invitations per owner, including published ones. Ruby Royale omits events and RSVP in the editor, guest view and publish checks. The other designs use WhatsApp/external RSVP, without payments, guest storage or analytics. No fabricated testimonials or unsupported product claims.
 - Owner working JSONB is private in `invitations`; guests and metadata read only `published_invitations`. Save/publish/unpublish use the revision queue and trusted RPCs. Stale application revisions return PT409/HTTP 409, never SQLSTATE 40001 (which causes PostgREST retry loops). Preserve first-publication slugs/suffixes; no direct INSERT/UPDATE or public working-table fallback.
 - Protect internal navigation and save errors with save/discard/cancel and owner/invitation-scoped recovery. Keep temporary preview/crop state out of saved content. Readiness validation belongs in both the shared helper and database publish transaction; draft saving remains permissive.
 - Creation uses the owner-profile-serialized quota RPC. Radix ModalSurface/shared Dialog supplies focus/background/scroll behavior; template overlays remain inline. Keep framer-motion and radix-ui.
@@ -37,3 +37,13 @@ Use only explicitly identified disposable database/media setups. On 4 October 20
 | Deletions/retained assets | [Cleanup decisions](docs/cleanup-decisions.md) |
 | Final security/mobile cases | [Security](docs/hardening-security.md), [mobile QA](docs/qa-mobile.md) |
 | Template development | [Architecture](.cursor/rules/template-architecture.mdc) |
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+# This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

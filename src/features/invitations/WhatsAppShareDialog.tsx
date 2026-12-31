@@ -16,6 +16,9 @@ interface WhatsAppShareDialogProps {
 
 function defaultTemplate(draft: WeddingData, url: string) {
   const title = getInvitationTitle(draft);
+  if (draft.templateId === "ruby-royale") {
+    return `With the blessings of our families, ${title} invite you to celebrate our wedding.\n\nView our invitation\n${url}`;
+  }
   return `With the blessings of our parents, ${title} invite you to celebrate our union.\n\nRead our story and RSVP here:\n${url}`;
 }
 

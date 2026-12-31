@@ -64,7 +64,7 @@ interface InvitationEditorProps {
   initialData: WeddingData;
 }
 
-const editorSteps = [
+const allEditorSteps = [
   {
     id: "wedding-details",
     title: "Wedding Details",
@@ -92,9 +92,10 @@ const editorSteps = [
   },
 ] as const;
 
-type EditorStepId = (typeof editorSteps)[number]["id"];
+type EditorStepId = (typeof allEditorSteps)[number]["id"];
 
 export function InvitationEditor({ initialData }: InvitationEditorProps) {
+  const ruby = initialData.templateId === "ruby-royale";
   const keyboardInset = useEditorKeyboardInset();
   const supabase = useMemo(() => {
     if (typeof window === "undefined") return null;
@@ -111,6 +112,10 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
   const [serverValidation, setServerValidation] = useState<{ draft: WeddingData | null; issues: PublishIssue[] } | null>(null);
   const serverIssues = serverValidation?.draft === draft ? serverValidation.issues : [];
   const readiness = useMemo(() => draft ? validatePublishReadiness(draft) : [], [draft]);
+  // Keep a repair path for unsafe URLs in legacy hidden fields.
+  const editorSteps = useMemo(() => ruby ? allEditorSteps.filter(step =>
+    (step.id !== "events" && step.id !== "rsvp") || readiness.some(issue => issue.step === step.id)
+  ) : allEditorSteps, [ruby, readiness]);
   const validationIssues = validationAttempted ? readiness.length ? readiness : serverIssues : [];
   const [desktopStep, setDesktopStep] = useState<string | null>("wedding-details");
   const [copied, setCopied] = useState(false);
@@ -145,7 +150,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
       });
     }
     scrollPreviewToSection(editorSteps[clamped].id);
-  }, []);
+  }, [editorSteps]);
 
   const publish = async () => {
     if (publicationBusy) return;
@@ -214,7 +219,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
   }
 
   const canShare = draft.status === "published";
-  const currentMobileStep = editorSteps[mobileStepIndex];
+  const currentMobileStep = editorSteps[mobileStepIndex] ?? editorSteps[0];
   const isLastMobileStep = mobileStepIndex === editorSteps.length - 1;
 
   const renderStepPanel = (stepId: EditorStepId) => {
@@ -453,7 +458,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
                 key={step.id}
                 id={step.id}
                 title={step.title}
-                description={step.id === "page-setup" ? "Show or hide extra sections. Events, gallery, and venue always stay on." : step.description}
+                description={!ruby && step.id === "page-setup" ? "Show or hide extra sections. Events, gallery, and venue always stay on." : step.description}
               >
                 <div id={`editor-desktop-${step.id}`} className="scroll-mt-24">{renderStepPanel(step.id)}</div>
               </EditorAccordion.Item>

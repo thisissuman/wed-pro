@@ -75,7 +75,7 @@ function TemplatePageContent() {
             transition={{ duration: 0.5, delay: 0.2, ease: "easeOut" }}
             className="font-[family-name:var(--font-body)] text-xs md:text-sm text-on-surface-variant max-w-xl leading-relaxed"
           >
-            Preview Royal Rajputana, Floral Elegance, and Royal 3D Wedding Cinema.
+            Preview Royal Rajputana, Floral Elegance, Royal 3D Wedding Cinema, and Ruby Royale.
             Free Beta includes up to three total invitations per account, including published ones.
           </motion.p>
         </section>
@@ -88,7 +88,7 @@ function TemplatePageContent() {
             </h2>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8 justify-items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8 justify-items-center">
             {templates.map((template, i) => (
               <TemplateCard
                 key={template.id}

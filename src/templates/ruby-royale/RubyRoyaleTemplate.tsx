@@ -1,0 +1,102 @@
+"use client";
+
+import { useState } from "react";
+import { Great_Vibes } from "next/font/google";
+import { MotionConfig } from "framer-motion";
+import { InvitationOpener } from "@/components/invitation-opener";
+import { resolveMusicPlayback } from "@/lib/default-music";
+import { withEssentialSections } from "@/lib/invitations";
+import { safeInvitationForRendering } from "@/lib/publish-readiness";
+import { TemplateThemeProvider } from "../shared/theme/ThemeProvider";
+import { GallerySection } from "../royal/sections/GallerySection";
+import { MusicPlayer } from "../royal/sections/MusicPlayer";
+import type { TemplateProps } from "../types";
+import { rubyTheme } from "./theme";
+import { Cover, HeroSection, Letter, orderedCouple } from "./sections/Entrance";
+import { CalendarSection, Countdown } from "./sections/CalendarSection";
+import { CoupleSection, StorySection, VenueSection } from "./sections/Details";
+import { GlitterShower } from "./GlitterShower";
+import "./ruby.css";
+
+const script = Great_Vibes({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--ruby-script",
+  display: "swap",
+});
+
+export function RubyRoyaleTemplate({
+  data,
+  isPreview,
+  bypassOpener,
+  suppressMusicPlayer,
+}: TemplateProps) {
+  const { couple, hero, countdown, story, gallery, venue, blessing, thankYou, music } =
+    safeInvitationForRendering(data);
+  const [playing, setPlaying] = useState(false);
+  const sections = withEssentialSections(data.sections, data.templateId);
+  const names = orderedCouple(couple).map((side) => couple[side].name.trim());
+  const initials = names
+    .map((name) => Array.from(name)[0])
+    .filter(Boolean)
+    .join(" & ");
+  const date = couple.weddingDate || countdown.targetDate?.slice(0, 10);
+
+  return (
+    <TemplateThemeProvider
+      defaultTheme={rubyTheme}
+      theme={data.theme}
+      typographyScale={data.typography?.scale}
+      className={`ruby ${script.variable}`}
+    >
+      <MotionConfig reducedMotion="user">
+        <InvitationOpener
+          slug={data.slug}
+          isPreviewMode={isPreview}
+          bypassOpener={bypassOpener}
+          cover={<Cover initials={initials} />}
+          onCoverActivate={() => setPlaying(sections.showHero !== false)}
+        >
+          {!bypassOpener && <GlitterShower />}
+          {sections.showHero !== false && (
+            <HeroSection couple={couple} hero={hero} playing={playing} setPlaying={setPlaying} />
+          )}
+          {sections.showBlessing !== false && blessing.message && (
+            <Letter blessing={blessing} greeting={hero.subtitle} />
+          )}
+          <CalendarSection
+            date={date}
+            initials={initials}
+            names={names.join(" & ")}
+            venue={venue}
+            embedded={bypassOpener}
+          />
+          {sections.showCouple !== false && <CoupleSection couple={couple} />}
+          {sections.showStory !== false && <StorySection story={story} />}
+          {sections.showGallery && <GallerySection gallery={gallery} />}
+          {sections.showVenue && <VenueSection venue={venue} embedded={bypassOpener} />}
+          {(sections.showCountdown !== false || sections.showThankYou !== false) && (
+            <footer className="ruby-end">
+              {sections.showCountdown !== false && <Countdown countdown={countdown} />}
+              {sections.showThankYou !== false && (
+                <>
+                  <h2>With love</h2>
+                  <p>{thankYou.message}</p>
+                  <strong>{names.join(" & ")}</strong>
+                  {data.weddingHashtag && <p>{data.weddingHashtag}</p>}
+                </>
+              )}
+            </footer>
+          )}
+        </InvitationOpener>
+        <MusicPlayer
+          tapOnly
+          music={resolveMusicPlayback(music)}
+          embedded={isPreview}
+          suppressed={suppressMusicPlayer}
+          invitationId={data.id}
+        />
+      </MotionConfig>
+    </TemplateThemeProvider>
+  );
+}

@@ -1,8 +1,8 @@
-> Future template work requires its own request. The current roadmap preserves three existing designs; tasks 01–15 defer all checks/test authoring/QA to task 16. Read AGENTS.md before using a prompt from this file.
+> Read AGENTS.md and the canonical project context first. Run the applicable checks after each change.
 
 # Create Template Prompt
 
-**Start here:** [`docs/create-new-template.md`](./create-new-template.md) — current three-template architecture and future development boundaries.
+**Start here:** [`docs/create-new-template.md`](./create-new-template.md) — template architecture and future development boundaries.
 
 Use this file for the **design intake** and **copy-paste master prompt** when creating a sellable template from Figma, screenshots, or a brief. Implementation steps are in [`docs/add-template.md`](./add-template.md).
 

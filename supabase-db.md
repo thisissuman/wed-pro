@@ -2,6 +2,10 @@
 
 The checked-in schema uses WeddingData JSONB with private working documents and independent public copies. Versioned SQL in `supabase/migrations` is the source. Task 16 inspected live history/grants and applied the five October migrations to the explicitly authorized shared target. New environments must reconcile their own history first.
 
+## Ruby Royale rollout
+
+After the five October migrations, apply [20261231142938_ruby_royale_template.sql](supabase/migrations/20261231142938_ruby_royale_template.sql) on an authorized target before releasing the fourth picker card. It replaces `create_invitation_draft` to allow `ruby-royale` while preserving authenticated access, profile locking, retries, the legacy mapping and the three-row cap. Then apply [20261231150335_ruby_royale_sections.sql](supabase/migrations/20261231150335_ruby_royale_sections.sql). It updates `invitation_publish_issues` to skip event and RSVP requirements only for Ruby Royale. The stored document gets its template ID from the row via `invitation_document`. Hidden links, names, date, venue and sample content checks still apply. Existing documents require no backfill. The demo works before these changes. Both hosted migrations are pending.
+
 ## Tables and access
 
 | Table | Access after the five October migrations |

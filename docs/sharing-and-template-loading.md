@@ -18,7 +18,7 @@ SharePreviewPanel and SEO use this same helper. The editor previews **working co
 
 `src/templates/registry.ts` owns all template IDs, names, descriptions, thumbnails, categories, and badges. It imports no template components. Marketing cards derive from this registry; do not create another marketing list.
 
-`src/templates/runtime-registry.tsx` contains statically declared Next dynamic loaders for the three template components. Its keys satisfy the TemplateId type derived from metadata. Only TemplateRenderer imports the runtime registry. SSR remains enabled; selected invitation content is rendered on the server rather than opting into ssr:false. Runtime and template CSS stay attached to their existing template modules. Shared preview IDs, theme provider behavior, editor props, and bespoke sections are unchanged.
+`src/templates/runtime-registry.tsx` contains statically declared Next dynamic loaders for each registered template component. Its keys satisfy the TemplateId type derived from metadata. Only TemplateRenderer imports the runtime registry. SSR remains enabled; selected invitation content is rendered on the server rather than opting into ssr:false. Runtime and template CSS stay attached to their existing template modules. Shared preview IDs, theme provider behavior, editor props, and bespoke sections are unchanged.
 
 `template-ids.ts` owns the existing garden-mandap → royal-3d-cinema mapping; template defaults re-export it for compatibility, and metadata/runtime selection resolves legacy IDs too. TemplateRenderer retains its unknown-template message, adds an accessible pending status, and catches client runtime/chunk errors with a Reload action. Reload continues to respect the editor's unsaved-change protection.
 

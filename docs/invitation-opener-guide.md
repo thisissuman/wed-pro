@@ -21,6 +21,16 @@ The `InvitationOpener` is a premium, reusable entrance animation wrapper for dig
 | `slug` | `string` | `"default"` | Caching identifier. Keeps the gate open upon refresh in a session. |
 | `isPreviewMode` | `boolean` | `false` | If `true`, bypasses session caching to keep the opener visible (for editors). |
 
+### Ruby Royale film
+
+Ruby Royale passes a glitter cover through `cover`. The shared opener owns session state, focus, dismissal and editor bypass. A tap or keyboard activation triggers `onCoverActivate` to play the muted, inline 8.79-second film once. Escape, reduced motion and the editor bypass go directly to the invitation. The play button can repeat the film independently of the music control. Names fade in at 2.2 seconds on phones. Skip, failure, a 15-second timeout or normal completion restores the uploaded hero image or final frame. Only the couple’s names appear over the film. The date first appears on the calendar. The rounded letter lifts over 1.85 seconds with a gradual start and finish. Its editable greeting uses `hero.subtitle` in Wedding Details under Blessing, followed by the blessing message and signature.
+
+Scrolling the full invitation showers fine gold glitter. Tapping the artwork scatters stars at the tap point. These short animations ignore links and controls, stop when idle, and stay off in the embedded editor and for reduced motion. Reduced motion also shows the letter immediately.
+
+The calendar turns four preceding months as the guest scrolls and sparkles on the selected day. It remains independent of the optional closing countdown. Embedded editor previews and reduced motion go straight to the wedding month. The public demo alone supplies sample portraits. Invitations use the existing bride and groom photo fields from Wedding Details. The venue embeds Google Maps using valid coordinates or the venue name and address. Inside the editor, the map waits for an explicit request to avoid sending each keystroke to Google. The closing countdown and thank-you remain independently configurable.
+
+Asset provenance for local review — [Ruby Hour demo](https://onthelist.run/en/demo/ruby-hour/), public template 24 media. `public/media/ruby-royale/film-ruby2.mp4` is the silent 720×1280 H.264 source. The two film frames, envelope, pin, strand, textiles, paper and stage are from the same demo. The demo portraits and story backgrounds (`velvet.webp` and `velvet-wide.webp`) are original generated art. Redistribution rights for the third-party material are unverified. Confirm permission or replace those assets before public distribution.
+
 ### Available Opening Styles (`variant`)
 
 1.  `royal-door`: 3D wooden double doors swinging open.

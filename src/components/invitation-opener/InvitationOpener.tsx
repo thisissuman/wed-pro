@@ -11,6 +11,9 @@ const STORAGE_KEY_PREFIX = "wed-pro-opener-seen-";
 export interface InvitationOpenerProps {
   children: React.ReactNode;
   variant?: OpenerVariant;
+  /** Keep template-specific artwork in the selected lazy runtime. */
+  cover?: React.ReactNode;
+  onCoverActivate?: () => void;
   primaryColor?: string;
   secondaryColor?: string;
   onComplete?: () => void;
@@ -24,6 +27,8 @@ export interface InvitationOpenerProps {
 export function InvitationOpener({
   children,
   variant = "royal-door",
+  cover,
+  onCoverActivate,
   primaryColor = "#D4AF37",
   secondaryColor = "#6B1F1F",
   onComplete,
@@ -71,7 +76,7 @@ export function InvitationOpener({
   }, [storageKey, isPreviewMode, isOpening, bypassOpener]);
 
   // 2. Open action handler
-  const handleOpen = useCallback(() => {
+  const handleOpen = useCallback((skip = false) => {
     if (isOpening) return;
     setIsOpening(true);
 
@@ -82,11 +87,12 @@ export function InvitationOpener({
     } catch {
       // ignore
     }
-    if (reducedMotion) {
+    if (cover || reducedMotion) {
+      if (cover && !reducedMotion && !skip) onCoverActivate?.();
       setVisible(false);
       onComplete?.();
     }
-  }, [isOpening, storageKey, isPreviewMode, reducedMotion, onComplete]);
+  }, [isOpening, storageKey, isPreviewMode, reducedMotion, onComplete, cover, onCoverActivate]);
 
   // 3. Animation complete callback
   const handleAnimationComplete = useCallback(() => {
@@ -144,35 +150,36 @@ export function InvitationOpener({
 
       <AnimatePresence>
         {visible && (
-          <ModalSurface open={true} onOpenChange={(next) => { if (!next) handleOpen(); }}
+          <ModalSurface open={true} onOpenChange={(next) => { if (!next) handleOpen(true); }}
             title="Open wedding invitation" portalled={false}
             onAfterCloseFocus={() => contentRef.current?.focus()}>
           <motion.div
             id={coverId}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5, ease: "easeInOut" }}
-            onClick={handleOpen}
+            onClick={() => handleOpen()}
             className="fixed inset-0 w-full h-full z-50 flex items-center justify-center select-none overflow-hidden touch-manipulation cursor-pointer"
-            style={{ backgroundColor: secondaryColor }}
+            style={{ backgroundColor: cover ? "transparent" : secondaryColor }}
           >
-            <button type="button" data-dialog-initial-focus onClick={handleOpen}
+            <button type="button" data-dialog-initial-focus
               aria-busy={isOpening}
               className="absolute bottom-20 z-40 rounded-full border border-white/40 bg-black/20 px-6 py-3 text-sm text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-white">
               {isOpening ? "Opening invitation…" : "Open invitation"}
             </button>
-            {/* 1. Variant Background and Panels */}
-            <VariantRenderer
-              variant={variant}
-              primaryColor={primaryColor}
-              secondaryColor={secondaryColor}
-              isOpening={isOpening}
-              onAnimationComplete={handleAnimationComplete}
-              sealType={sealType}
-              monogram={monogram}
-            />
+            {cover ?? (
+              <VariantRenderer
+                variant={variant}
+                primaryColor={primaryColor}
+                secondaryColor={secondaryColor}
+                isOpening={isOpening}
+                onAnimationComplete={handleAnimationComplete}
+                sealType={sealType}
+                monogram={monogram}
+              />
+            )}
 
             {/* Subtle instructional tap hint (fades away quickly) */}
-            {!isOpening && (
+            {!cover && !isOpening && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: reducedMotion ? 0.45 : [0, 0.45, 0] }}

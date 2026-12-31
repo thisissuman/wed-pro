@@ -40,6 +40,14 @@ const registry = [
     category: "royal",
     badge: "Immersive",
   },
+  {
+    id: "ruby-royale",
+    name: "Ruby Royale",
+    description: "Open a curtain of ruby glitter for a first dance, a lace envelope and a turning calendar.",
+    thumbnail: "/media/ruby-royale/film-ruby-last.webp",
+    category: "royal",
+    badge: "Velvet",
+  },
 ] as const satisfies readonly TemplateRegistryEntry[];
 
 export type TemplateId = (typeof registry)[number]["id"];
