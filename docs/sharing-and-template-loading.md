@@ -29,3 +29,9 @@ For future templates, add one metadata entry and one SSR-enabled runtime loader 
 Task 16: URL/protocol/credential/control/local-path cases; precedence with all three explicit/hero combinations; hero removal/replacement; retained old OG selections; Cloudinary portrait/chain/version transformations and external images; working edits versus published metadata, failed publication/unpublish, canonical server/browser origins, stable suffixed links, production WhatsApp caching.
 
 Task 16: bundle/chunk inspection and production build for metadata-only marketing imports, one selected runtime, initial server HTML/streamed content for all three templates and legacy IDs, template CSS loading, theme/zoom and preview-section scrolling, live editor/mobile preview switching, slow imports and chunk failure/reload. No bundle measurements, metadata tools, link sharing, builds, browser checks, or Lighthouse were run.
+
+## Ruby Royale editor sharing
+
+After publication, Copy Link and WhatsApp are available in the mobile and desktop editor headers. The WhatsApp composer loads the current published snapshot for the invitation ID. If the snapshot cannot be loaded, show a retry message and keep the composer closed. Never substitute private draft names. The guest invitation omits RSVP. Preparing a message is separate from sending it.
+
+The Ruby cases in `tests/live/editor-provider.spec.ts` require the disposable owner and server setup in [environment and CI](environment-and-ci.md). The picker case captures clipboard writes and inspects the WhatsApp destination without leaving the page. The portrait case uses simulated media endpoints with local test images, so enable the upload controls in the disposable build with a fixture cloud name. Actual Cloudinary delivery and WhatsApp delivery need separate verification.

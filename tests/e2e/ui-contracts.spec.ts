@@ -20,6 +20,7 @@ for (const template of ["royal", "floral-elegance", "royal-3d-cinema", "ruby-roy
         if (template === "ruby-royale") {
           await expect(page.locator(".ruby-hero video, .ruby-leaf, .ruby-shower, .ruby-hero time, .ruby-hero canvas")).toHaveCount(0);
           await expect(page.locator(".ruby-calendar time")).toBeVisible();
+          await expect(page.locator(".ruby-assembly")).toHaveCount(0);
         }
         await expect(page.getByText("Rahul Mehta").first()).toBeVisible();
         await expect(page.getByText("Ananya Sharma").first()).toBeVisible();
@@ -145,4 +146,20 @@ test("Ruby Royale reveals the invitation when the film request fails", async ({ 
   await expect(page.getByRole("button", { name: "Replay film" })).toBeVisible();
   await expect(page.locator(".ruby-heading")).toHaveCSS("opacity", "1");
   await expect(page.locator(".ruby-note")).toContainText("Sharma");
+});
+
+test("Ruby Royale demo omits the personal portrait and its frames", async ({ page, request }) => {
+  const frames: string[] = [];
+  page.on("request", req => {
+    if (/assembly-v4|ruby-frames/.test(req.url())) frames.push(req.url());
+  });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/ruby-royale");
+  await page.getByRole("button", { name: "Open invitation" }).click();
+  await expect(page.locator(".ruby-note")).toBeAttached();
+  await expect(page.locator(".ruby-assembly")).toHaveCount(0);
+  expect(frames).toEqual([]);
+  for (const path of ["/media/ruby-royale/assembly-v4/f_001.webp", "/api/ruby-frames/invalid/f_100.webp"]) {
+    expect((await request.get(path)).status()).toBe(404);
+  }
 });

@@ -59,7 +59,7 @@ async function enter(page: Page, context: BrowserContext, row: InvitationRow) {
 async function panel(page: Page, title = "Wedding Details") {
   if (page.viewportSize()!.width < 1024) await page.getByRole("button", { name: `Go to ${title}`, exact: true }).click();
   else {
-    const button = page.getByRole("button", { name: new RegExp(`^${title.replace(/&/g, "&")}`) });
+    const button = page.locator("button[aria-expanded]").and(page.getByRole("button", { name: new RegExp(`^${title.replace(/&/g, "&")}`) }));
     if (await button.getAttribute("aria-expanded") !== "true") await button.click();
   }
 }
@@ -261,4 +261,98 @@ test("browser Back keeps failed edits until cancel or explicit discard, then cle
   await page.unroute("**/rest/v1/rpc/save_invitation_draft"); await page.locator(`a[href='/dashboard/invitations/${row.id}/edit']`).click();
   await expect(page.getByRole("dialog", { name: "Recover private edits?" })).toHaveCount(0);
   await panel(page); await expect(page.getByLabel("Bride Name", { exact: true }).filter({ visible: true })).toHaveValue(prior);
+});
+
+test("ruby-royale: select in picker, validate, publish, copy and prepare WhatsApp link", async ({page, context, request}) => {
+  await seedSupabaseSession(context, credentials);
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", {value: {
+      writeText: async (text: string) => { document.documentElement.dataset.copied = text; },
+    }});
+  });
+  await page.goto("/template");
+  const card = page.getByRole("article").filter({has: page.locator('a[href="/preview/ruby-royale"]')});
+  const creation = page.waitForResponse("**/rpc/create_invitation_draft");
+  await card.getByRole("button", {name:"Select", exact:true}).click();
+  const response = await creation;
+  expect(response.ok()).toBe(true);
+  const id = response.request().postDataJSON().p_id;
+  created.push(id);
+  await page.waitForURL("**/dashboard/invitations/*/edit");
+  expect((await read(id)).content.events).toEqual([]);
+  const mobile = page.viewportSize()!.width < 1024;
+  const button = (name: string) => page.getByRole("button", {name, exact:true}).filter({visible:true});
+  await expect(page.getByRole("button", {name:/^(Go to )?(Events|RSVP)\b/})).toHaveCount(0);
+  if (mobile) await panel(page,"Optional Sections");
+  await button("Publish").click();
+  await expect(page.getByText("A few details before you publish")).toBeVisible();
+  expect((await read(id)).status).toBe("draft");
+  await page.getByRole("checkbox", {name:/Keep the sample story/}).check();
+  await panel(page);
+  const fill = (label: string, value: string) => page.getByLabel(label,{exact:true}).filter({visible:true}).fill(value);
+  await fill("Bride Name","Asha Shah");
+  await fill("Groom Name","Ravi Kapoor");
+  await fill("Wedding Date","2032-02-29");
+  await fill("Letter Greeting","Our dear friends");
+  await panel(page,"Venue");
+  await fill("Venue Name","Jasmine Hall");
+  await fill("Venue Address","10 Fixture Road");
+  if (mobile) await panel(page,"Optional Sections");
+  await button("Publish").click();
+  const dialog = page.getByRole("dialog",{name:"Share your link"});
+  await expect(dialog).toBeVisible();
+  const published = await read(id);
+  expect(published.status).toBe("published");
+  const path = "/w/" + published.slug;
+  const url = new URL(path, process.env.PLAYWRIGHT_BASE_URL).href;
+  await dialog.getByRole("button",{name:"Copy Link"}).click();
+  await expect(page.locator("html")).toHaveAttribute("data-copied",url);
+  await dialog.getByRole("button",{name:"Close",exact:true}).click();
+  await panel(page);
+  await fill("Bride Name","Private change");
+  await saved(page);
+  await button("WhatsApp").click();
+  const link = new URL((await page.getByRole("link",{name:"Open WhatsApp"}).getAttribute("href"))!);
+  expect(link.origin).toBe("https://wa.me");
+  expect(link.searchParams.get("text")).toContain(url);
+  expect(link.searchParams.get("text")).toContain("Asha Shah");
+  expect(link.searchParams.get("text")).not.toMatch(/RSVP|Private change/i);
+  const guest = await request.get(path);
+  expect(guest.ok()).toBe(true);
+  const html = await guest.text();
+  for (const value of ["Our dear friends","2032-02-29","Jasmine Hall","Asha Shah","Ravi Kapoor"]) expect(html.includes(value),value).toBe(true);
+  expect(html).not.toContain("preview-section-rsvp");
+  expect(html).not.toContain("preview-section-events");
+});
+
+test("ruby-royale: both portrait crops persist to the guest page with simulated Cloudinary", async ({page, context}) => {
+  const row = await fixture("ruby-royale");
+  await enter(page, context, row);
+  await panel(page);
+  const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=", "base64");
+  await page.route("**/api/cloudinary/upload", route => route.fulfill({json:{
+    cloudName:"ruby-fixture", resourceType:"image", params:{}, apiKey:"fixture", signature:"fixture",
+    ticket:route.request().postDataJSON().folder,
+  }}));
+  await page.route("https://api.cloudinary.com/v1_1/ruby-fixture/**", route => route.fulfill({json:{},headers:{"access-control-allow-origin":"*"}}));
+  await page.route("**/api/cloudinary/complete", route => route.fulfill({json:{
+    secure_url:"https://media.example.invalid/" + route.request().postDataJSON().ticket + ".png",
+  }}));
+  await page.route("https://media.example.invalid/**", route => route.fulfill({contentType:"image/png",body:png}));
+  for (const side of ["bride","groom"] as const) {
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button",{name:new RegExp("Upload photo: "+side+" Photo","i")}).filter({visible:true}).click();
+    await (await chooser).setFiles({name:side+".png",mimeType:"image/png",buffer:png});
+    await page.getByRole("button",{name:"Save crop",exact:true}).click();
+    await expect(page.getByRole("dialog",{name:"Crop photo"})).toBeHidden();
+    await expect.poll(async () => (await read(row.id)).content.couple[side].photo).toContain("/couple/"+side+".png");
+  }
+  await publish(page);
+  const published = await read(row.id);
+  await page.goto("/w/"+published.slug);
+  await page.getByRole("button",{name:"Open invitation"}).click();
+  await expect(page.locator(".ruby-pair img")).toHaveCount(2);
+  for (const side of ["bride","groom"]) {
+    await expect(page.locator('.ruby-pair img[src$="/couple/'+side+'.png"]')).toHaveCount(1);
+  }
 });

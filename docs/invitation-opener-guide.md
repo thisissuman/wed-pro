@@ -27,6 +27,10 @@ Ruby Royale passes a glitter cover through `cover`. The shared opener owns sessi
 
 Scrolling the full invitation showers fine gold glitter. Tapping the artwork scatters stars at the tap point. These short animations ignore links and controls, stop when idle, and stay off in the embedded editor and for reduced motion. Reduced motion also shows the letter immediately.
 
+Only the personal Ruby invitation continues from the dance into a scroll-controlled portrait made from the supplied 10-second stop-motion clip. Normal completion scrolls to the first frame only if the guest is still at the hero. Skipping, playback errors, reduced motion and moving ahead manually prevent automatic scrolling. The last frame doubles as the static portrait in the embedded editor and reduced motion mode. Skip goes to the next visible section.
+
+The 100 numbered WebP files in `.private-media/assembly-v4` retain the 720 × 1280 original sample sequence except for slots 16–19. Those slots contain motion-compensated intermediate frames between the retained shots 15 and 20. Use the approved sequence for later exports to avoid restoring the removed close-up. Use a new directory for replacements because the player caches frame URLs. Keep the source MP4 outside the public bundle.
+
 The calendar turns four preceding months as the guest scrolls and sparkles on the selected day. It remains independent of the optional closing countdown. Embedded editor previews and reduced motion go straight to the wedding month. The public demo alone supplies sample portraits. Invitations use the existing bride and groom photo fields from Wedding Details. The venue embeds Google Maps using valid coordinates or the venue name and address. Inside the editor, the map waits for an explicit request to avoid sending each keystroke to Google. The closing countdown and thank-you remain independently configurable.
 
 Asset provenance for local review — [Ruby Hour demo](https://onthelist.run/en/demo/ruby-hour/), public template 24 media. `public/media/ruby-royale/film-ruby2.mp4` is the silent 720×1280 H.264 source. The two film frames, envelope, pin, strand, textiles, paper and stage are from the same demo. The demo portraits and story backgrounds (`velvet.webp` and `velvet-wide.webp`) are original generated art. Redistribution rights for the third-party material are unverified. Confirm permission or replace those assets before public distribution.
@@ -156,3 +160,11 @@ sealType="none"
 primaryColor="#D4AF37"
 secondaryColor="#3C0913"
 ```
+
+### Personal Ruby build
+
+The ignored server file `.private-media/ruby.json` holds one fixed invitation UUID in `id` and a private random 32-byte hex signing `key`. Keep both the file and the WebPs outside Git and public assets. A build without this file omits the portrait. The shared demo always omits it.
+
+Sign in on the local 127.0.0.1 app first. For a new draft, open `/template?recommended=ruby-royale#ruby-<id>` on that host with the reserved UUID and select Ruby Royale once. The normal creation RPC still checks authentication and quota. Keep this setup link private. Reopen the draft through the dashboard. For an existing draft, bind its editor UUID instead before rebuilding. Remove the binding before deleting or replacing that invitation.
+
+The editor and owner preview use the verified owner row. The guest page uses only the published snapshot. Matching pages receive signed frame paths valid for one hour. A copied path works until expiry even after unpublishing, and viewers can retain copies of displayed media. The URLs never belong in saved content or sharing metadata. Build the personal deployment locally with the ignored files present and verify the server output includes the binding and all 100 frames. A Git-only deployment omits them. To retire the animation, redeploy without the private directory and retain a local backup.
