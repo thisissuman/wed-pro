@@ -1,6 +1,11 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  outputFileTracingIncludes: {
+    "/api/ruby-frames/**": [".private-media/assembly-v4/*.webp", ".private-media/ruby.json"],
+    "/dashboard/invitations/**": [".private-media/ruby.json"],
+    "/w/**": [".private-media/ruby.json"],
+  },
   images: {
     remotePatterns: [
       { protocol: "https", hostname: "res.cloudinary.com" },
