@@ -29,7 +29,6 @@ const script = Great_Vibes({
 export function RubyRoyaleTemplate({
   data,
   isPreview,
-  rubyFrames,
   bypassOpener,
   suppressMusicPlayer,
 }: TemplateProps) {
@@ -63,7 +62,11 @@ export function RubyRoyaleTemplate({
           {sections.showHero !== false && (
             <HeroSection couple={couple} hero={hero} playing={playing} setPlaying={setPlaying} />
           )}
-          {rubyFrames && <PaperAssemblySection basePath={rubyFrames} embedded={bypassOpener} />}
+          {/* TODO: Replace the personal frames with a generic demo animation before wider release. */}
+          <PaperAssemblySection
+            basePath="/media/ruby-royale/assembly-v4"
+            embedded={bypassOpener}
+          />
           {sections.showBlessing !== false && blessing.message && (
             <Letter blessing={blessing} greeting={hero.subtitle} />
           )}
