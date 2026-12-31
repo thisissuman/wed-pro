@@ -42,7 +42,7 @@ export function PremiumFeatures() {
         </h2>
         <p className="font-[family-name:var(--font-body)] text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-8">
           Create up to three total invitations during Free Beta, including published ones.
-          Choose Royal Rajputana, Floral Elegance, or Royal 3D Wedding Cinema, with no checkout.
+          Choose Royal Rajputana, Floral Elegance, Royal 3D Wedding Cinema, or Ruby Royale, with no checkout.
         </p>
         <div className="h-[1px] w-24 bg-champagne-gold/30 mx-auto mb-8"></div>
         <p className="font-[family-name:var(--font-body)] text-body-md text-on-surface-variant/70 max-w-3xl mx-auto italic">

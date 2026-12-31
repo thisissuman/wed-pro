@@ -16,7 +16,7 @@ OAuth/recovery forwarding from `/`, safe login next paths and refreshed redirect
 
 ## Product copy contract
 
-The current product is **Free Beta**, with **Royal Rajputana, Floral Elegance, and Royal 3D Wedding Cinema**. Accounts can create **three total invitations, including published ones**. Editing is private; publication/republishing promotes the public copy. RSVP sends guests to WhatsApp or an external link; the studio does not track replies, guest analytics, or a guest list. No checkout/payment gate is shipped.
+The current product is **Free Beta**, with **Royal Rajputana, Floral Elegance, Royal 3D Wedding Cinema, and Ruby Royale (pending rollout)**. Accounts can create **three total invitations, including published ones**. Editing is private; publication/republishing promotes the public copy. Ruby Royale omits guest RSVP. Other templates support WhatsApp or an external link. The studio does not track replies, guest analytics, or a guest list. No checkout/payment gate is shipped.
 
 Homepage/features/template-selection copy names this scope. Hero/features/CTA copy avoids unlimited creation and instant-public-edit implications. Social sharing uses a published link without promising instant social-cache refresh. Royal's unsupported Bestseller badge is replaced with a descriptive Royal badge; Floral's unspecified New claim is replaced with Botanical. Available-template metadata stays in the shared registry.
 

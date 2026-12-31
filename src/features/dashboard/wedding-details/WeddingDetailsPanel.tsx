@@ -107,6 +107,19 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
       };
     });
 
+  const ruby = draft.templateId === "ruby-royale";
+  const invitationMessage = (
+    <TextArea
+      label={ruby ? "Letter Greeting" : "Invitation Message"}
+      value={draft.hero.subtitle ?? ""}
+      onChange={(value) =>
+        update((current) => ({
+          ...current,
+          hero: { ...current.hero, subtitle: value },
+        }))
+      }
+    />
+  );
   const content = (
     <>
       <div onFocusCapture={() => scrollPreviewToSection("wedding-details")}>
@@ -131,19 +144,10 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
       <div onFocusCapture={() => scrollPreviewToSection("wedding-details")}>
         <SectionDivider
           title="Invitation"
-          description="Hero message and wedding date shown at the top of your invite."
+          description={ruby ? "The date appears on the wedding calendar." : "Hero message and wedding date shown at the top of your invite."}
         />
         <div className="mt-4 space-y-4">
-          <TextArea
-            label="Invitation Message"
-            value={draft.hero.subtitle ?? ""}
-            onChange={(value) =>
-              update((current) => ({
-                ...current,
-                hero: { ...current.hero, subtitle: value },
-              }))
-            }
-          />
+          {!ruby && invitationMessage}
           <TextInput
             label="Wedding Date" validationPath="couple.weddingDate"
             type="date"
@@ -374,9 +378,10 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
       <div onFocusCapture={() => scrollPreviewToSection("blessing")}>
         <SectionDivider
           title="Blessing"
-          description="Family message shown after the countdown on your invite."
+          description={ruby ? "Family message inside the envelope." : "Family message shown after the countdown on your invite."}
         />
         <div className="mt-4 space-y-4">
+          {ruby && invitationMessage}
           <TextArea
             label="Blessing Message"
             value={draft.blessing?.message ?? ""}

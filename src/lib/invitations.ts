@@ -59,13 +59,15 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
-/** Events, gallery, and venue cannot be hidden on the public invitation. */
+/** Gallery and venue are shared. Ruby Royale omits events and RSVP. */
 export function withEssentialSections(
-  sections: WeddingData["sections"]
+  sections: WeddingData["sections"],
+  templateId?: string,
 ): WeddingData["sections"] {
   return {
     ...sections,
-    showEvents: true,
+    showEvents: templateId !== "ruby-royale",
+    ...(templateId === "ruby-royale" && { showRSVP: false }),
     showGallery: true,
     showVenue: true,
   };
@@ -340,7 +342,7 @@ export function normalizeInvitationRow(row: InvitationRow): WeddingData {
     sections: withEssentialSections({
       ...base.sections,
       ...(content.sections ?? {}),
-    }),
+    }, templateId),
     rsvp: normalizeRsvpData({
       ...base.rsvp,
       ...(content.rsvp ?? {}),

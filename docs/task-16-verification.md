@@ -105,3 +105,55 @@ Post-release checks passed:
 - Actual signed PNG and silent WAV upload plus provider metadata completion passed against the Production endpoints. Only the two generated drafts/assets were deleted by recorded IDs; no personal data was used as disposable fixtures. The private check script and fixture ledger stay outside Git in /private/tmp.
 
 Verdict: released for a small Free Beta with user acceptance and recorded limits. The automated/deferred phase is closed; normal appropriate-checks-after-changes workflow resumes. Real WhatsApp delivery/cache behavior remains the user's post-release check; broad hardware/Auth/legacy/media-format/screen-reader/provider operational coverage and the nine development-tool advisories remain explicit follow-ups. User acceptance is not represented as independent real-device evidence. Compatible app rollback must retain the RPC/snapshot boundary; do not restore the older insecure schema/client.
+
+## Ruby Royale local verification — 31 December 2026
+
+The fourth design is available at `/preview/ruby-royale` in this branch. It uses original compressed portrait and velvet artwork, a tap or keyboard reveal, the existing audio library with explicit play, and a wedding-day Google Calendar link. The previous Production release above covered the original three designs.
+
+- Clean install, lint, TypeScript, production build, Royal asset validation, 20 contract tests and the full 45-case mobile Chrome suite passed. Another 28 Ruby cases passed on desktop Chromium, Firefox, WebKit and mobile WebKit profiles. These include the picker, animated opening, date and calendar URL agreement, five events, RSVP destination, narrow widths, both studio themes, reduced motion and gallery keyboard focus. Browser checks used a local production build on port 3118.
+- Inspected the opener, portrait, calendar, schedule and picker in Chromium. Verified picker card fit at 320, 360, 390, 768, 1024, 1100 and 1300 pixels. A synthetic server render with the font loader stubbed checked editor bypass, suppressed music, a Devanagari name, invalid and missing dates, the 2028 leap day, empty gallery, hidden story and unsafe image and RSVP inputs.
+- A disposable in-memory PGlite database with stubbed Supabase roles and identity applied the full migration chain. Ruby creation, owner identity, invalid ID rejection, legacy mapping, retry at quota, fourth draft rejection and anonymous denial passed. The [new migration](../supabase-db.md#ruby-royale-rollout) still needs an authorized hosted rollout.
+- Authenticated editor and publication tests now include Ruby Royale. Running them on an authorized migrated target, physical device checks, actual WhatsApp sharing and external calendar completion remain pending. No hosted data or deployment changes were made.
+
+### Ruby Royale film follow-up
+
+The [film and envelope](invitation-opener-guide.md#ruby-royale-film) supersede the original static portrait. Local Chromium showed the full 8.79-second reveal, timed names, final frame, Escape bypass, replay and skip. Inspected the lifted note at phone width and corrected the paper extending past the lace. The local MP4 returned HTTP 206 for bytes 0–99 of 2,036,761.
+
+The production build, lint, TypeScript, Royal asset validator, 20 contract checks and 45 mobile Chromium checks passed. Reduced-motion and gallery cases passed across the five browser profiles. Firefox reused decoded media in the initial failure simulation and a subsequent click raced picker animation. After separating the network outage into a fresh context and waiting for card motion to finish, both targeted cases passed on all five profiles (10/10). Playback assertions run where the browser reports H.264 support. Physical devices and hosted publication remain unverified. Third-party media redistribution permission is unconfirmed. This update is local only.
+
+### Ruby Royale section and motion revision
+
+This revision supersedes the earlier Ruby checks for five events and a WhatsApp response. The demo and new Ruby drafts omit both. Inspected the film, family line, scratch and tap reveal, rounded paper lifting out of the lace pocket, blended silk edges, four scroll-driven month turns across a year boundary, selected-day glitter, both demo portraits, story, Google Maps preview and closing countdown in local Chromium at 390 × 844. The demo now looks up The Oberoi Rajvilas by name and address. The original approximate coordinates placed the map away from the named venue.
+
+A disposable PGlite instance applied all seven migrations with synthetic roles and identity. The Ruby draft published with empty events and no RSVP number and returned a public snapshot. The same content sent to a Royal draft failed publication even when its input claimed the Ruby template ID. All three earlier templates still reported event and RSVP issues. Hidden unsafe links, owner identity, retries, cap, anonymous denial and legacy mapping checks passed.
+
+WebKit initially moved keyboard focus from the open photo gallery into the underlying Google Maps frame. Ruby now hides the frame while an inline dialog is open and restores it on dismissal. The browser suite checks both states and focus return.
+
+Final local checks passed on the production build served on port 3118. Lint, type checking, the Royal asset validator and all 21 contract tests passed. All 46 mobile Chromium cases passed, plus 32 Ruby cases across mobile WebKit and desktop Chromium, Firefox and WebKit. Physical devices and hosted signed portrait uploads were not exercised in this revision. Both [Ruby migrations](../supabase-db.md#ruby-royale-rollout) remain local, and third-party film and artwork redistribution permission remains unverified.
+
+### Ruby Royale names and interactive glitter
+
+The opening now shows only the names over the film. The greeting moves to the letter, which rises over 1.85 seconds. The scrolling calendar replaces the former scratch date. The local production build on port 3118 included the new working-tree paper portrait sequence. All eight Ruby Royale mobile Chromium tests passed. A separate 390 × 844 check verified a tap burst, glitter during scrolling, the portrait progress indicator at 65%, and Skip reaching the letter. The existing development server on port 3000 stayed on the cover during automation. Physical devices remain unverified.
+
+### Replacement scroll portrait
+
+Replaced the previous local assembly with 100 frames sampled from the supplied 10-second clip ending in `1d9388f0`. All 100 WebPs decoded at 720 × 1280. Inspected the transition, early and final portraits and backward scroll at 390 × 844. Corrected the 80px studio header offset on film completion and moved Skip away from faces. The production build, TypeScript build check, lint and all 18 Ruby Royale tests passed across the mobile Chrome and WebKit profiles. The new checks cover the automatic handoff where H.264 playback is supported, scroll progress, Skip and the reduced-motion poster. Local checks only.
+
+Removed frames 15–19 from the previous scroll sequence and resampled the retained footage into 100 frames in assembly-v3. Compared all new frames against the five omitted WebPs and inspected the join in both scroll directions at 390 × 844. The local production build and both mobile Chromium and WebKit transition tests passed.
+
+Correction for assembly-v4 supersedes the five-frame cut. Restored original frame 15 and retained all original frames through 15 and from 20 onward byte-for-byte. Four motion-interpolated frames bridge the gap. Verified all 100 decode, checked that none match excluded originals 16–19, and inspected forward and reverse scroll in Chromium. Intermediate frames have some motion softness when paused. The build and four targeted mobile Chromium/WebKit checks passed.
+
+### Ruby Royale editor and sharing
+
+Ran an isolated production build against a disposable local Supabase stack with all seven migrations, synthetic accounts and real Auth, REST, PostgreSQL and publication RPCs. No hosted database changes. The initial picker test matched both validation actions and an accordion with the same name. Scoping it to expandable buttons resolved the ambiguity.
+
+- All 12 Ruby editor cases passed across desktop and mobile Chromium and WebKit. Covered picker selection, blocking incomplete drafts, sample acknowledgement, leap-day date, greeting, venue, private save/reload/preview, publication, public content and metadata, stable republish, unpublish/404, restored publication, Copy Link and the WhatsApp draft. Verified that unpublished name edits never enter the Ruby share text. Both portrait crops reached the guest page with simulated Cloudinary responses.
+- Six supplementary Chromium checks passed using a temporary copy of the recovery tests with Ruby as the fixture template on desktop and mobile. Covered failed saves, retry, reload recovery, navigation cancellation/discard and delayed publish with newer private edits.
+- The five two-owner database checks, 21 contract cases, type checking, lint and production build passed. Confirmed zero remaining invitations and snapshots before disposing of the local stack.
+- Browser sessions used authenticated test cookies. Clipboard writes were intercepted. No WhatsApp message was sent. Physical device behavior, real portrait delivery through Cloudinary, WhatsApp caching and the two hosted migrations remain outside this run.
+
+### Ruby Royale personal animation isolation
+
+Local production build, typecheck, lint, 21 contract checks and 18 mobile Chromium/WebKit Ruby demo checks passed. The old static URL and malformed ticket returned 404. A local simulated published snapshot served all 100 byte-identical frames and excluded a different invitation ID. Invalid numbers and expired or malformed paths returned 404. Both browser engines passed scrolling to the end, skipping to the letter and reduced-motion poster checks. A separate Chromium test intercepted authentication and draft creation and verified reserved and ordinary picker IDs. No real draft was created or published. Production bundling, actual guest links and device playback remain unverified.
+
+PR #22 initially stopped at Chromium installation on Ubuntu 26.04. Pinned CI to Ubuntu 24.04 and supplied explicit route parameters for pre-build type checking. Local TypeScript and targeted ESLint passed.

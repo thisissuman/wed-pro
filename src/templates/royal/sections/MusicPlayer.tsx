@@ -24,6 +24,7 @@ interface MusicPlayerProps extends MusicPlayerContract {
   invitationId?: string;
   /** Hide and stop playback (e.g. during publish / share dialog). */
   suppressed?: boolean;
+  tapOnly?: boolean;
 }
 
 /**
@@ -37,6 +38,7 @@ function MusicPlayerInner({
   music,
   embedded = false,
   suppressed = false,
+  tapOnly = false,
 }: MusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -91,7 +93,7 @@ function MusicPlayerInner({
   }, [music.url, syncPlayingState]);
 
   useEffect(() => {
-    if (!music.url || loadFailed || suppressed) return;
+    if (tapOnly || !music.url || loadFailed || suppressed) return;
 
     const audio = audioRef.current;
     if (!audio) return;
@@ -161,7 +163,7 @@ function MusicPlayerInner({
       cancelled = true;
       cleanupInteraction?.();
     };
-  }, [embedded, music.url, loadFailed, suppressed, syncPlayingState]);
+  }, [embedded, music.url, loadFailed, suppressed, syncPlayingState, tapOnly]);
 
   if (suppressed || !music.url || loadFailed || !isLikelyAudioUrl(music.url)) return null;
 

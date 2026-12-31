@@ -4,13 +4,16 @@ A mobile-first digital wedding invitation project built with Next.js, React, Typ
 
 Tasks 01–15 and task 16 assessment are complete with documented limits; **the authorized Free Beta release is live** at https://wed-pro.vercel.app. See [verification evidence and remaining gates](docs/task-16-verification.md). Local passes do not establish beta readiness. Five required migrations are applied under explicit authorization. The two-owner database suite passes; 40 distinct authenticated Chrome/WebKit browser cases pass. PR #20 is merged and Production uploads/site configuration are verified. Real WhatsApp and extended hardware/Auth/provider cases remain explicit follow-ups.
 
-## Three templates
+## Four templates in source
 
 | ID | Design |
 | --- | --- |
 | `royal` | Royal Rajputana |
 | `floral-elegance` | Floral Elegance |
 | `royal-3d-cinema` | Royal 3D Wedding Cinema |
+| `ruby-royale` | Ruby Royale |
+
+Preview Ruby Royale at `/preview/ruby-royale`. Its [first dance film and envelope](docs/invitation-opener-guide.md#ruby-royale-film) use the existing couple, date and blessing fields. Ruby Royale uses the bride and groom uploads, a names-only opening, interactive glitter, a scrolling calendar and a Google Maps preview. It omits celebrations and RSVP. Apply the [creation and publication migrations](supabase-db.md#ruby-royale-rollout) before rollout.
 
 `src/templates/registry.ts` is the metadata source for marketing/cards. `runtime-registry.tsx` loads the selected component with server rendering enabled; templates render the same WeddingData schema through bespoke sections. `template-ids.ts` preserves the garden-mandap legacy mapping. Shared theme tokens, preview IDs and accessible inline overlays preserve each design.
 

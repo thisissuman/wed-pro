@@ -50,6 +50,22 @@ test("readiness requires events, real venue and enabled RSVP destination", () =>
   const paths = validatePublishReadiness(data).map(issue => issue.path);
   expect(paths).toEqual(expect.arrayContaining(["events", "venue.name", "rsvp.formUrl"]));
 });
+test("Ruby Royale omits events and RSVP but still checks hidden links and venue", () => {
+  const starter = createStarterWeddingData({ id: "ruby", slug: "ruby", templateId: "ruby-royale", userId: "owner-a", now });
+  expect(starter.events).toEqual([]);
+  expect(starter.couple.bride.photo).toBeFalsy();
+  expect(starter.couple.groom.photo).toBeFalsy();
+  const data = fixture();
+  data.templateId = starter.templateId;
+  data.events = [];
+  data.sections.showRSVP = true;
+  data.rsvp = { type: "whatsapp" };
+  expect(validatePublishReadiness(data)).toEqual([]);
+  expect(normalizeInvitationRow(row(data)).sections).toMatchObject({ showEvents: false, showRSVP: false });
+  data.venue.name = "Venue";
+  data.rsvp.formUrl = "javascript:alert(1)";
+  expect(validatePublishReadiness(data).map(issue => issue.path)).toEqual(["venue.name", "rsvp.formUrl"]);
+});
 test("calendar dates reject rollover and accept past weddings/leap days", () => {
   expect(isCalendarDate("2024-02-29")).toBe(true);
   expect(isCalendarDate("2025-02-29")).toBe(false);

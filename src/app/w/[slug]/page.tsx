@@ -8,6 +8,7 @@ import {
   normalizeInvitationRow,
   type InvitationRow,
 } from "@/lib/invitations";
+import { rubyFramePath } from "@/lib/ruby-frames.server";
 import { createClient } from "@/utils/supabase/server";
 
 interface PublicInvitationPageProps {
@@ -55,7 +56,7 @@ export default async function PublicInvitationPage({ params }: PublicInvitationP
 
   return (
     <main className="-mt-16 min-h-screen bg-background md:-mt-[72px]">
-      <TemplateRenderer templateId={invitation.templateId} data={invitation} />
+      <TemplateRenderer templateId={invitation.templateId} data={invitation} rubyFrames={rubyFramePath(invitation)} />
     </main>
   );
 }

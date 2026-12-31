@@ -5,6 +5,7 @@ import type { WeddingData } from "@/types/wedding.types";
  * Templates are pure presentation layers — they receive data and render UI.
  */
 export interface TemplateProps {
+  rubyFrames?: string;
   /** The full wedding data to render */
   data: WeddingData;
   /** True when rendering inside the editor preview panel */

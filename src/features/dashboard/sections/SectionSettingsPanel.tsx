@@ -23,7 +23,7 @@ interface SectionToggleConfig {
   description: string;
 }
 
-/** Events, gallery, and venue are always shown — no toggle in the editor. */
+
 const optionalSectionToggles: SectionToggleConfig[] = [
   { key: "showHero", label: "Hero", description: "Cinematic opening with names and date." },
   { key: "showCouple", label: "Meet the Couple", description: "Bride and groom introduction with photos." },
@@ -35,19 +35,21 @@ const optionalSectionToggles: SectionToggleConfig[] = [
 ];
 
 export function SectionSettingsPanel({ draft, update, bare }: PanelProps) {
+  const ruby = draft.templateId === "ruby-royale";
   const content = (
     <div className="space-y-4">
       <p className="mb-1 text-xs leading-relaxed text-on-surface-variant/60">
-        Events, gallery, and venue are always included. Toggle optional sections below.
+        {ruby ? "Gallery and venue are always included." : "Events, gallery, and venue are always included."} Toggle optional sections below.
       </p>
       {optionalSectionToggles.map((toggle) => {
+        if (ruby && toggle.key === "showRSVP") return null;
         const isChecked = draft.sections[toggle.key] !== false;
 
         return (
           <div key={toggle.key} className="space-y-3">
             <ToggleRow
               label={toggle.label}
-              description={toggle.description}
+              description={ruby && toggle.key === "showHero" ? "First dance film with your names." : toggle.description}
               checked={isChecked}
               onChange={(value) =>
                 update((current) => ({

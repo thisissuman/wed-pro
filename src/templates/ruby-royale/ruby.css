@@ -1,0 +1,803 @@
+.ruby {
+  background: var(--template-background);
+  color: var(--template-text);
+  text-align: center;
+  font: 1rem/1.7 var(--template-font-body);
+  overflow-wrap: anywhere;
+}
+.ruby :is(h1, h2, .ruby-seal strong) {
+  font: 400 clamp(2.7rem, 12cqw, 5.5rem)/1.18 var(--template-font-heading);
+}
+.ruby h2 {
+  margin-bottom: 1.5rem;
+  color: var(--template-primary);
+}
+.ruby h3 {
+  font: 400 clamp(1.6rem, 6cqw, 2.4rem)/1.3 var(--template-font-body);
+}
+.ruby .ruby-label {
+  font: 500 0.72rem/1.7 var(--font-body);
+  letter-spacing: 0.23em;
+  text-transform: uppercase;
+  color: var(--template-primary);
+}
+.ruby-shower {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  z-index: 20;
+  pointer-events: none;
+  contain: strict;
+}
+.ruby-shower i {
+  position: absolute;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #ffe1a3;
+  box-shadow: 0 0 5px 1px #ffb442a3;
+}
+.ruby-shower .ruby-star {
+  background: #fff6d6;
+  clip-path: polygon(50% 0, 60% 39%, 100% 50%, 60% 61%, 50% 100%, 40% 61%, 0 50%, 40% 39%);
+}
+.ruby:has([role="dialog"]) .ruby-shower {
+  visibility: hidden;
+}
+.ruby-cover {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(ellipse, #24000760, #24000705),
+    #410514 url(/media/ruby-royale/film-ruby-first.webp) center/cover;
+}
+.ruby-cover p {
+  position: absolute;
+  bottom: 21%;
+  font: 400 min(11cqw, 6svh, 4rem)/1.3 var(--template-font-heading);
+  text-shadow: 0 2px 10px #140104;
+}
+.ruby-seal {
+  position: absolute;
+  display: grid;
+  place-content: center;
+  width: min(71%, 34svh, 21rem);
+  top: 43%;
+  transform: translateY(-50%);
+  aspect-ratio: 0.87;
+  border-radius: 50%;
+  border: 1px solid #f7d798b3;
+  outline: 1px solid #f7d79866;
+  outline-offset: 7px;
+  color: var(--template-on-image);
+  background: radial-gradient(ellipse, #32000a70, #32000a20);
+  box-shadow: inset 0 0 40px #32000a40;
+}
+.ruby-seal::before,
+.ruby-seal::after {
+  content: "✦";
+  position: absolute;
+  inset: -5px 0 auto;
+  line-height: 0;
+  color: #ffe3af;
+  font-size: 1.6rem;
+}
+.ruby-seal::after {
+  inset: auto 0 -5px;
+}
+.ruby .ruby-seal strong {
+  font-size: min(16cqw, 10svh, 5.5rem);
+  margin: 1.2rem 0 0.6rem;
+}
+.ruby [role="dialog"]:has(.ruby-cover) button {
+  background: #370510da;
+  color: #ffedcc;
+  border-color: #edc68c;
+  font: 500 0.77rem/1.4 var(--font-body);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  bottom: max(10svh, calc(env(safe-area-inset-bottom) + 1rem));
+}
+.ruby-hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  color: var(--template-on-image);
+
+  overflow: hidden;
+}
+.ruby-portrait {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 9 / 16;
+  grid-area: 1 / 1;
+  z-index: -1;
+}
+.ruby-portrait :is(img, video) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.ruby-portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#19020799, #19020750 36%, transparent 60% 77%, var(--template-background));
+}
+.ruby-heading {
+  grid-area: 1 / 1;
+  align-self: start;
+  padding: 19% 5% 3rem;
+  text-shadow: 0 2px 10px #190006;
+  transition: opacity 0.75s ease-out;
+}
+.ruby-film-control {
+  position: absolute;
+  left: 1rem;
+  top: min(147cqw, calc(89svh - 3rem));
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.9rem;
+  border-radius: 2rem;
+  background: #23010aca;
+  border: 1px solid #ffe3b85c;
+  color: var(--template-on-image);
+  font: 500 0.8rem var(--font-body);
+}
+.ruby-hero[data-opening="true"] .ruby-heading {
+  visibility: hidden;
+  opacity: 0;
+  transition: none;
+}
+
+.ruby-assembly {
+  position: relative;
+  min-height: 320svh;
+}
+.ruby-hero + .ruby-assembly:not(.ruby-assembly--static) {
+  margin-top: calc(-1 * min(12svh, 18cqw));
+}
+.ruby-assembly--static {
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 2rem 6%;
+}
+.ruby-assembly__sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+}
+.ruby-assembly__frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+.ruby-assembly__sticky .ruby-assembly__frame {
+  mask-image: linear-gradient(transparent, black 15%, black 86%, transparent);
+}
+.ruby-assembly--static .ruby-assembly__frame {
+  width: min(100%, 26rem);
+  aspect-ratio: 9 / 16;
+  height: auto;
+  border-radius: 1.25rem;
+  outline: 1px solid #f7d79855;
+  outline-offset: 5px;
+}
+.ruby-assembly__poster,
+.ruby-assembly__canvas,
+.ruby-assembly__shade {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ruby-assembly__poster,
+.ruby-assembly__canvas {
+  object-fit: cover;
+}
+.ruby-assembly__canvas {
+  z-index: 1;
+  opacity: 0;
+  transition: opacity 0.25s ease-out;
+}
+.ruby-assembly[data-ready="true"] .ruby-assembly__canvas {
+  opacity: 1;
+}
+.ruby-assembly__shade {
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse, transparent 45%, #45061766),
+    linear-gradient(#21040de6, #550d2230 25%, transparent 58%, #35031333 76%, #21040def);
+
+}
+.ruby-assembly__hint {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(13%, calc(env(safe-area-inset-bottom) + 2rem));
+  transform: translateX(-50%);
+  padding: 0.4rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #ffe3b84d;
+  background: #23010ab8;
+  color: var(--template-on-image);
+  font: 500 0.72rem/1.4 var(--font-body);
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.ruby-assembly__track {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  bottom: max(10%, calc(env(safe-area-inset-bottom) + 0.5rem));
+  transform: translateX(-50%);
+  width: min(55%, 14rem);
+  height: 2px;
+  border-radius: 999px;
+  background: #ffe3b833;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ruby-assembly__bar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left center;
+  background: linear-gradient(90deg, #d7a55b, #ffe7b8);
+}
+.ruby-assembly__skip {
+  position: absolute;
+  z-index: 4;
+  bottom: max(1rem, env(safe-area-inset-bottom));
+  left: max(1rem, env(safe-area-inset-left));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  min-height: 44px;
+  min-width: 44px;
+  padding: 0 0.95rem;
+  border-radius: 999px;
+  border: 1px solid #ffe3b85c;
+  background: #23010aca;
+  color: var(--template-on-image);
+  font: 500 0.78rem/1 var(--font-body);
+  cursor: pointer;
+}
+.ruby-assembly__skip:focus-visible {
+  outline: 2px solid #ffe3b8;
+  outline-offset: 2px;
+}
+@container template-preview (min-width: 620px) {
+  .ruby-assembly__sticky .ruby-assembly__frame {
+    width: min(100%, 56.25svh);
+    mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent),
+      linear-gradient(transparent, black 15%, black 86%, transparent);
+    mask-composite: intersect;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruby-assembly__canvas {
+    transition: none;
+  }
+}
+.ruby .ruby-hero h1.ruby-long {
+  font-size: clamp(1.75rem, 8cqw, 3.2rem);
+}
+.ruby h1 {
+  font-size: clamp(2.25rem, 12.5cqw, 5rem);
+  margin-top: 0.6rem;
+}
+.ruby h1 em {
+  display: block;
+  font-size: 0.62em;
+  line-height: 0.98;
+  color: #f6d399;
+}
+
+.ruby-section,
+.ruby-end {
+  padding: var(--template-section-y) 6%;
+}
+.ruby-section :is(p, h3, strong),
+.ruby-end p {
+  display: block;
+  margin: 0.7rem auto;
+  max-width: 32rem;
+  white-space: pre-line;
+}
+.ruby-section p:not(.ruby-label),
+.ruby-end p {
+  color: var(--template-text-muted);
+}
+.ruby-pair {
+  display: grid;
+  gap: 3rem;
+  max-width: 60rem;
+  margin: auto;
+}
+
+.ruby-story article::before {
+  display: block;
+  content: "✦";
+  color: var(--template-primary);
+  margin: 0 auto 2.5rem;
+  background: linear-gradient(
+      90deg,
+      transparent,
+      currentColor 40%,
+      transparent 40% 60%,
+      currentColor 60%,
+      transparent
+    )
+    center/100% 1px no-repeat;
+  width: 10rem;
+}
+.ruby-story article {
+  margin-top: 2.5rem;
+}
+.ruby-photo {
+  position: relative;
+  width: min(100%, 26rem);
+  aspect-ratio: 4/3;
+  border-radius: 1.2rem;
+  margin: 1.8rem auto;
+  outline: 1px solid var(--template-primary);
+  outline-offset: 5px;
+  overflow: hidden;
+}
+.ruby-photo img {
+  object-fit: cover;
+}
+.ruby-pair .ruby-photo {
+  width: min(75%, 14rem);
+  aspect-ratio: 1;
+  border: 3px solid #f9ddaa;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 10px #621426,
+    0 0 0 11px #eac88a77,
+    0 15px 40px #110207ab;
+}
+
+/* Keep a single background behind the film and every textile edge. */
+.ruby :is(.ruby-letter, .ruby-section, .ruby-calendar, .ruby-end) {
+  isolation: isolate;
+  position: relative;
+}
+.ruby :is(.ruby-letter, .ruby-section, .ruby-calendar, .ruby-end)::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  mask-image: linear-gradient(
+    transparent,
+    black min(23%, 10rem),
+    black calc(100% - min(23%, 10rem)),
+    transparent
+  );
+}
+.ruby-calendar {
+  text-shadow: 0 2px 5px #220008;
+  color: var(--template-on-image);
+  overflow-x: clip;
+}
+.ruby-calendar::before,
+.ruby-couple::before {
+  background:
+    radial-gradient(ellipse, #740f2999, transparent 75%),
+    linear-gradient(#260411aa, #260411aa),
+    url(/media/ruby-royale/fabric-velvet.webp) center/27rem;
+}
+.ruby-calendar[data-turns="true"] {
+  min-height: 210svh;
+}
+.ruby-desk {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  padding: 2rem 7%;
+}
+.ruby-calendar[data-turns="true"] .ruby-desk {
+  position: sticky;
+  top: 0;
+  min-height: 100svh;
+}
+.ruby-desk h2 {
+  font-size: clamp(2.5rem, min(13cqw, 9svh), 4.8rem);
+}
+.ruby-book {
+  text-shadow: none;
+  position: relative;
+  width: min(100%, 22rem);
+  margin-bottom: 1.8rem;
+  isolation: isolate;
+  border-radius: 1.1rem;
+  box-shadow:
+    0 3px #caac88,
+    0 5px #f7e5ce,
+    0 18px 28px #16030899;
+}
+.ruby-binding {
+  color: #f8dbab;
+  font: 2.2rem/1.25 var(--template-font-heading);
+  padding: 0.5rem 0;
+  border-radius: 1rem 1rem 0 0;
+  border: 1px solid #d5ad6c;
+  border-bottom: 5px double #d5ad6c;
+  background:
+    linear-gradient(#42071688, #29030a88),
+    url(/media/ruby-royale/silk.webp) center/cover;
+}
+.ruby-stack {
+  position: relative;
+  perspective: 2250px;
+}
+.ruby-book::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 12%;
+  right: 85%;
+  width: 35%;
+  aspect-ratio: 492 / 748;
+  background: url(/media/ruby-royale/pearls-strand.webp) center/contain no-repeat;
+}
+.ruby-paper {
+  height: 100%;
+  padding: 1rem 5%;
+  border-radius: 0 0 1rem 1rem;
+  box-shadow:
+    inset 0 0 0 5px #ffeccd,
+    inset 0 0 0 6px #b1824c80;
+  color: #510c19;
+  background:
+    linear-gradient(#ddc7b6, #fff2dfe8 9%, #fffaedbf),
+    url(/media/ruby-royale/emboss.webp) center/cover;
+}
+.ruby-days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 0.65rem;
+  grid-template-rows: auto repeat(6, min(9cqw, 2.55rem, max(1.5rem, 4.9svh)));
+}
+.ruby-days > * {
+  align-self: center;
+  justify-self: center;
+}
+.ruby-days b {
+  font-size: 0.8rem;
+  margin-bottom: 0.7rem;
+  font-weight: 500;
+}
+.ruby-days span {
+  width: min(9cqw, 2.55rem, max(1.5rem, 4.9svh));
+  line-height: min(9cqw, 2.55rem, max(1.5rem, 4.9svh));
+}
+.ruby-day {
+  position: relative;
+  outline: 1px solid #c59762;
+  outline-offset: 1px;
+  background: #810c25;
+  border-radius: 50%;
+  color: #fff5de;
+}
+.ruby-leaf {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  transform-origin: top;
+}
+.ruby-glitter,
+.ruby-glitter i {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.ruby-glitter i::before {
+  content: "✦";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  opacity: 0;
+  color: #fff1b7;
+  text-shadow:
+    0 0 3px #b05c00,
+    0 0 8px #f0ad2e;
+}
+.ruby-calendar[data-turns="true"][data-arrived="true"] .ruby-glitter i::before {
+  animation: ruby-sparkle 1.45s ease-out var(--spark-delay, 0s) both;
+}
+.ruby-glitter i:nth-child(even)::before {
+  font-size: 1.4em;
+  --spark-delay: 0.23s;
+}
+@keyframes ruby-sparkle {
+  0% {
+    transform: translate(-50%, -50%) scale(0.1);
+    opacity: 0;
+  }
+  26% {
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+    transform: translate(-50%, -3.1em) scale(1.05);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -4.4em) scale(0.2);
+  }
+}
+.ruby-save {
+  transition: opacity 0.45s;
+}
+.ruby-calendar[data-arrived="false"] .ruby-save:not(:focus-within) {
+  opacity: 0;
+  pointer-events: none;
+}
+.ruby-calendar time {
+  font-size: 1.2rem;
+  display: block;
+}
+.ruby-action {
+  gap: 0.6rem;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid currentColor;
+  padding: 0.8rem 1.3rem;
+  border-radius: 2rem;
+  color: var(--template-primary);
+  font: 500 0.9rem/1.5 var(--font-body);
+  margin-top: 1.2rem;
+  max-width: 100%;
+}
+.ruby-action:hover,
+.ruby-action:focus-visible {
+  background: var(--template-primary);
+  color: #380813;
+}
+.ruby-countdown {
+  margin: 0 auto 5rem;
+}
+.ruby-countdown dl {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin: 1.5rem auto;
+  max-width: 25rem;
+}
+.ruby-countdown dl div {
+  display: flex;
+  flex-direction: column-reverse;
+}
+.ruby-countdown dt {
+  font: 0.7rem var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.ruby-countdown dd {
+  font-size: clamp(1.8rem, 8.5cqw, 3rem);
+  color: #ffe1ad;
+  font-variant-numeric: tabular-nums;
+}
+
+.ruby-venue::before {
+  background: radial-gradient(ellipse, #76122599, transparent 75%);
+}
+/* WebKit can tab into a cross-origin frame behind the inline gallery. */
+.ruby:has([role="dialog"]) .ruby-venue iframe {
+  visibility: hidden;
+}
+.ruby-venue iframe {
+  display: block;
+  width: min(100%, 38rem);
+  height: clamp(14rem, 62cqw, 21rem);
+  margin: 2rem auto 1rem;
+  border-radius: 1.25rem;
+  outline: 1px solid #e0bc80;
+  outline-offset: 5px;
+  color-scheme: light;
+}
+.ruby-letter {
+  overflow: hidden;
+  padding: 4rem 6% 3rem;
+}
+.ruby-letter::before {
+  background:
+    linear-gradient(#21040d66, #21040d33),
+    url(/media/ruby-royale/silk.webp) center/cover;
+}
+.ruby-envelope {
+  --envelope: url(/media/ruby-royale/envelope-bordeaux.webp) center bottom / 100% auto no-repeat;
+  position: relative;
+  width: min(100%, 25rem);
+  margin: auto;
+  background: var(--envelope);
+  container-type: inline-size;
+  padding-inline: 0;
+}
+.ruby-envelope::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--envelope);
+  clip-path: polygon(
+    0 calc(100% - 69cqw),
+    50% calc(100% - 43cqw),
+    100% calc(100% - 69cqw),
+    100% 100%,
+    0 100%
+  );
+  pointer-events: none;
+}
+.ruby-pocket {
+  overflow: hidden;
+  clip-path: inset(0 0 12cqw);
+}
+.ruby-note {
+  position: relative;
+  width: 81%;
+  border-radius: 1.55rem;
+  margin: auto;
+  padding: 3rem 8% 70cqw;
+  color: #561223;
+  background:
+    linear-gradient(#fff9f0b3, #fff9f0dd),
+    url(/media/ruby-royale/emboss.webp) center top/100% auto;
+  box-shadow: 0 0 20px #23000866;
+  font-style: italic;
+  white-space: pre-line;
+}
+.ruby-note::before,
+.ruby-note::after {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid #ad7a40;
+  border-radius: 1.2rem;
+  pointer-events: none;
+}
+.ruby-note::after {
+  inset: 11px;
+  border-color: #b3854c80;
+  border-radius: 1rem;
+}
+.ruby-note strong {
+  display: block;
+  font: clamp(1.65rem, 9cqw, 2.35rem)/1.2 var(--template-font-heading);
+  margin: 0 auto 1rem;
+}
+.ruby-note img {
+  z-index: 1;
+  position: absolute;
+  top: 0;
+  left: 0;
+}
+.ruby-note cite {
+  display: block;
+  margin-top: 1rem;
+  font: 2rem/1.2 var(--template-font-heading);
+}
+
+.ruby-story::before {
+  background:
+    linear-gradient(#24030b66, #24030b99),
+    url(/media/ruby-royale/velvet.webp) center/cover;
+}
+.ruby-story {
+  text-shadow: 0 2px 8px #1f0208;
+}
+.ruby-story article {
+  max-width: 32rem;
+  margin: 2.5rem auto 0;
+}
+.ruby .ruby-story p:not(.ruby-label) {
+  color: #fff0e2;
+  text-wrap: pretty;
+}
+.ruby-story h3,
+.ruby-pair h3 {
+  color: #ffdfa8;
+}
+@container template-preview (min-width:740px) {
+  .ruby-story::before {
+    background-image: linear-gradient(#24030b44, #24030b88), url(/media/ruby-royale/velvet-wide.webp);
+  }
+}
+.ruby-end:empty {
+  display: none;
+}
+.ruby-end strong {
+  display: block;
+  font: 2.6rem/1.3 var(--template-font-heading);
+  margin: 2rem auto 0;
+}
+.ruby-end {
+  padding-block: 8rem 11rem;
+  text-shadow: 0 2px 8px #190207;
+}
+.ruby-end::before {
+  mask-image: linear-gradient(transparent, black 24%);
+  background:
+    linear-gradient(#19020780, #19020755),
+    url(/media/ruby-royale/stage.webp) center/cover;
+}
+@container template-preview (min-width: 620px) {
+  .ruby-hero {
+    grid-template-columns: minmax(0, 1fr) min(50%, 56.25svh);
+    align-content: center;
+    min-height: 100svh;
+  }
+  .ruby-portrait {
+    grid-area: 1 / 2;
+    mask-image: linear-gradient(90deg, transparent, black 17%, black 87%, transparent);
+    align-self: center;
+  }
+  .ruby-heading {
+    grid-area: 1 / 1;
+    align-self: center;
+    padding: 2rem 5%;
+  }
+  .ruby-hero[data-opening="true"] .ruby-heading {
+    visibility: visible;
+    opacity: 1;
+  }
+  .ruby-heading h1 {
+    font-size: clamp(2.3rem, 5.45cqw, 6rem);
+  }
+  .ruby-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ruby-film-control {
+    z-index: 5;
+    top: auto;
+    bottom: max(1.5rem, 13svh);
+    left: auto;
+    right: min(25%, 28.125svh);
+    transform: translateX(50%);
+  }
+}
+@media (max-height: 480px) {
+  .ruby-seal {
+    top: 35%;
+    width: 42svh;
+  }
+  .ruby-cover p {
+    display: none;
+  }
+  .ruby-seal .ruby-label {
+    font-size: 0.6rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ruby-heading,
+  .ruby-save {
+    transition: none;
+  }
+  .ruby-glitter i::before {
+    animation: none !important;
+  }
+  .ruby-note {
+    transform: none !important;
+  }
+  .ruby-leaf {
+    display: none;
+  }
+}

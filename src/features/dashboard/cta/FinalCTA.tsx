@@ -29,7 +29,7 @@ export function FinalCTA() {
           Begin Your Wedding Story Today.
         </h2>
         <p className="font-[family-name:var(--font-body)] text-body-md text-on-surface-variant max-w-xl mx-auto">
-          Browse our three wedding designs, preview the details, and make one your own.
+          Browse our wedding designs, preview the details, and make one your own.
           Free Beta includes up to three total invitations per account.
         </p>
         <div className="flex flex-col sm:flex-row justify-center gap-4 pt-2">

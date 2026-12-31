@@ -77,7 +77,7 @@ export async function saveInvitationDraft(
   try {
     const { data, error } = await callInvitationRpc(supabase, "save_invitation_draft", {
       p_id: draft.id,
-      p_content: { ...draft, sections: withEssentialSections(draft.sections) },
+      p_content: { ...draft, sections: withEssentialSections(draft.sections, draft.templateId) },
       p_template_id: draft.templateId,
       p_expected_revision: revision,
     });

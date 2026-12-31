@@ -42,8 +42,9 @@ export function validatePublishReadiness(data: WeddingData): PublishIssue[] {
     if (!isRealText(data.couple?.[side]?.name)) add(`couple.${side}.name`, "wedding-details", `Enter the ${side}'s real name.`);
   }
   if (!isCalendarDate(data.couple?.weddingDate)) add("couple.weddingDate", "wedding-details", "Enter a real calendar date for the wedding.");
-  if (!data.events?.length) add("events", "events", "Add at least one celebration with its date, time, and venue.");
-  (data.events ?? []).forEach((event, index) => {
+  const ruby = data.templateId === "ruby-royale";
+  if (!ruby && !data.events?.length) add("events", "events", "Add at least one celebration with its date, time, and venue.");
+  if (!ruby) (data.events ?? []).forEach((event, index) => {
     const prefix = `events.${index}`;
     if (!isRealText(event.title)) add(`${prefix}.title`, "events", "Add a title for this event.");
     if (!isCalendarDate(event.date)) add(`${prefix}.date`, "events", "Enter a real calendar date for this event.");
@@ -54,7 +55,7 @@ export function validatePublishReadiness(data: WeddingData): PublishIssue[] {
   const coords = data.venue?.coordinates;
   const hasCoordinates = typeof coords?.lat === "number" && Number.isFinite(coords.lat) && Math.abs(coords.lat) <= 90 && typeof coords.lng === "number" && Number.isFinite(coords.lng) && Math.abs(coords.lng) <= 180;
   if (!isRealText(data.venue?.address) && !(text(data.venue?.googleMapLink) && isSafeInvitationUrl(data.venue.googleMapLink)) && !hasCoordinates) add("venue.address", "venue", "Add the venue address, a valid map link, or coordinates.");
-  if (data.sections?.showRSVP !== false) {
+  if (!ruby && data.sections?.showRSVP !== false) {
     if (data.rsvp?.type === "whatsapp") {
       if (!/^\+?[0-9]{10,15}$/.test(text(data.rsvp.whatsappNumber).replace(/[\s-]/g, ""))) add("rsvp.whatsappNumber", "rsvp", "Add a WhatsApp number with country code (10–15 digits).");
     } else if (data.rsvp?.type !== "link" || !text(data.rsvp.formUrl) || !isSafeInvitationUrl(data.rsvp.formUrl)) add("rsvp.formUrl", "rsvp", "Add a valid HTTP or HTTPS RSVP link.");

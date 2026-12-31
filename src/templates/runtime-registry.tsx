@@ -21,4 +21,6 @@ export const templateRuntimes = {
     { loading: TemplateLoading }),
   "royal-3d-cinema": dynamic<TemplateProps>(() => import("./royal-3d-cinema/Royal3DCinemaTemplate").then(module => module.Royal3DCinemaTemplate),
     { loading: TemplateLoading }),
+  "ruby-royale": dynamic<TemplateProps>(() => import("./ruby-royale/RubyRoyaleTemplate").then(module => module.RubyRoyaleTemplate),
+    { loading: TemplateLoading }),
 } satisfies Record<TemplateId, ComponentType<TemplateProps>>;

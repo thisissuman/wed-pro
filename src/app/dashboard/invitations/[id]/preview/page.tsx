@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { safeInvitationForRendering } from "@/lib/publish-readiness";
 import { TemplateRenderer } from "@/templates/TemplateRenderer";
 import { normalizeInvitationRow, type InvitationRow } from "@/lib/invitations";
+import { rubyFramePath } from "@/lib/ruby-frames.server";
 import { createClient } from "@/utils/supabase/server";
 
 interface InvitationPreviewPageProps {
@@ -52,7 +53,7 @@ export default async function InvitationPreviewPage({ params }: InvitationPrevie
           Edit
         </Link>
       </div>
-      <TemplateRenderer templateId={invitation.templateId} data={invitation} isPreview />
+      <TemplateRenderer templateId={invitation.templateId} data={invitation} rubyFrames={rubyFramePath(invitation)} isPreview />
     </main>
   );
 }

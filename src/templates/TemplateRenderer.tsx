@@ -6,6 +6,7 @@ import type { WeddingData } from "@/types/wedding.types";
 import { getTemplate } from "./registry";
 
 interface TemplateRendererProps {
+  rubyFrames?: string;
   templateId: string;
   data: WeddingData;
   isPreview?: boolean;
@@ -25,6 +26,7 @@ interface TemplateRendererProps {
 export function TemplateRenderer({
   templateId,
   data,
+  rubyFrames,
   isPreview = false,
   bypassOpener = false,
   suppressMusicPlayer = false,
@@ -60,6 +62,7 @@ export function TemplateRenderer({
       <TemplateRuntimeBoundary key={entry.id}>
       <TemplateComponent
         data={data}
+        rubyFrames={rubyFrames}
         isPreview={isPreview}
         bypassOpener={bypassOpener}
         suppressMusicPlayer={suppressMusicPlayer}
