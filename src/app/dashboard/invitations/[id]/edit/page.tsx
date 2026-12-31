@@ -2,6 +2,7 @@ import { notFound, redirect } from "next/navigation";
 import { DashboardShell } from "@/components/layout/DashboardShell";
 import { InvitationEditor } from "@/features/invitations/InvitationEditor";
 import { normalizeInvitationRow, type InvitationRow } from "@/lib/invitations";
+import { rubyFramePath } from "@/lib/ruby-frames.server";
 import { createClient } from "@/utils/supabase/server";
 
 interface EditInvitationPageProps {
@@ -30,9 +31,10 @@ export default async function EditInvitationPage({ params }: EditInvitationPageP
     notFound();
   }
 
+  const invitation = normalizeInvitationRow(data as InvitationRow);
   return (
     <DashboardShell>
-      <InvitationEditor key={id} initialData={normalizeInvitationRow(data as InvitationRow)} />
+      <InvitationEditor key={id} initialData={invitation} rubyFrames={rubyFramePath(invitation)} />
     </DashboardShell>
   );
 }

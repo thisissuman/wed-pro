@@ -13,6 +13,7 @@ import { MusicPlayer } from "../royal/sections/MusicPlayer";
 import type { TemplateProps } from "../types";
 import { rubyTheme } from "./theme";
 import { Cover, HeroSection, Letter, orderedCouple } from "./sections/Entrance";
+import { PaperAssemblySection } from "./sections/PaperAssemblySection";
 import { CalendarSection, Countdown } from "./sections/CalendarSection";
 import { CoupleSection, StorySection, VenueSection } from "./sections/Details";
 import { GlitterShower } from "./GlitterShower";
@@ -28,6 +29,7 @@ const script = Great_Vibes({
 export function RubyRoyaleTemplate({
   data,
   isPreview,
+  rubyFrames,
   bypassOpener,
   suppressMusicPlayer,
 }: TemplateProps) {
@@ -61,6 +63,7 @@ export function RubyRoyaleTemplate({
           {sections.showHero !== false && (
             <HeroSection couple={couple} hero={hero} playing={playing} setPlaying={setPlaying} />
           )}
+          {rubyFrames && <PaperAssemblySection basePath={rubyFrames} embedded={bypassOpener} />}
           {sections.showBlessing !== false && blessing.message && (
             <Letter blessing={blessing} greeting={hero.subtitle} />
           )}

@@ -42,7 +42,12 @@ export function TemplateCard({ template, index = 0, recommended = false }: Templ
         router.push(buildLoginUrl("/template"));
         return;
       }
-      const id = pendingIdRef.current ?? crypto.randomUUID();
+      // A local setup link can reserve the one personal Ruby draft. Keep the
+      // fragment out of requests and use the usual quota-checked creation RPC.
+      const reserved = template.id === "ruby-royale" && window.location.hostname === "127.0.0.1"
+        ? /^#ruby-([a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12})$/.exec(window.location.hash)?.[1]
+        : undefined;
+      const id = pendingIdRef.current ?? reserved ?? crypto.randomUUID();
       pendingIdRef.current = id;
       let creationError: { message: string; code?: string; details?: string } | null = null;
       for (let attempt = 0; attempt < 3; attempt++) {

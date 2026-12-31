@@ -36,6 +36,8 @@ import { createClient } from "@/utils/supabase/client";
 import {
   getInvitationTitle,
   getPublicInvitationUrl,
+  normalizeInvitationRow,
+  type InvitationRow,
 } from "@/lib/invitations";
 import { PublishShareDialog } from "@/features/invitations/PublishShareDialog";
 import { ConfirmUnpublishDialog } from "@/features/invitations/ConfirmUnpublishDialog";
@@ -61,6 +63,7 @@ import type { DraftUpdater } from "@/features/dashboard/shared/types";
 import type { WeddingData } from "@/types/wedding.types";
 
 interface InvitationEditorProps {
+  rubyFrames?: string;
   initialData: WeddingData;
 }
 
@@ -94,7 +97,7 @@ const allEditorSteps = [
 
 type EditorStepId = (typeof allEditorSteps)[number]["id"];
 
-export function InvitationEditor({ initialData }: InvitationEditorProps) {
+export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorProps) {
   const ruby = initialData.templateId === "ruby-royale";
   const keyboardInset = useEditorKeyboardInset();
   const supabase = useMemo(() => {
@@ -124,7 +127,8 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
   const publicationBusy = isPublishing || isUnpublishing || isRetryingSave;
   const editorActive = useRef(false);
   useEffect(() => { editorActive.current = true; return () => { editorActive.current = false; }; }, []);
-  const [showShareDialog, setShowShareDialog] = useState(false);
+  const [shareData, setShareData] = useState<WeddingData | null>(null);
+  const [preparingShare, setPreparingShare] = useState(false);
   const [showPublishShareDialog, setShowPublishShareDialog] = useState(false);
   const [publishSlugAdjusted, setPublishSlugAdjusted] = useState(false);
   const [publishRequestedSlug, setPublishRequestedSlug] = useState<string | undefined>();
@@ -193,6 +197,25 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
         },
       };
     });
+  };
+
+  const prepareShare = async () => {
+    if (!draft || !supabase || preparingShare) return;
+    if (!ruby) return setShareData(draft);
+    // The private draft may contain names the owner has not republished.
+    setPreparingShare(true);
+    try {
+      const { data, error } = await supabase.from("published_invitations")
+        .select("id,user_id,slug,template_id,status,content,created_at,updated_at,published_at")
+        .eq("id", draft.id).eq("status", "published").abortSignal(AbortSignal.timeout(10000)).single();
+      if (!editorActive.current || useInvitationEditorStore.getState().draft?.id !== draft.id) return;
+      if (error || !data) throw new Error();
+      setShareData(normalizeInvitationRow(data as InvitationRow));
+    } catch {
+      toast.error("Could not load the published invitation", "Check the link and try again.");
+    } finally {
+      setPreparingShare(false);
+    }
   };
 
   const copyShareLink = async () => {
@@ -356,7 +379,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
             <button
               type="button"
               onClick={() => void copyShareLink()}
-              className="hidden items-center justify-center gap-2 rounded-full border border-champagne-gold/20 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-champagne-gold transition hover:bg-champagne-gold/10 lg:inline-flex"
+              className={cn(ruby ? "inline-flex min-h-11" : "hidden", "items-center justify-center gap-2 rounded-full border border-champagne-gold/20 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-champagne-gold transition hover:bg-champagne-gold/10 lg:inline-flex")}
             >
               {copied ? <Check size={15} /> : <Copy size={15} />}
               {copied ? "Copied" : "Copy Link"}
@@ -366,11 +389,12 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
           {canShare && (
             <button
               type="button"
-              onClick={() => setShowShareDialog(true)}
-              className="hidden items-center justify-center gap-2 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#25D366] transition hover:bg-[#25D366]/25 lg:inline-flex"
+              onClick={() => void prepareShare()}
+              disabled={preparingShare || publicationBusy}
+              className={cn(ruby ? "inline-flex min-h-11" : "hidden", "items-center justify-center gap-2 rounded-full bg-[#25D366]/15 border border-[#25D366]/40 px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-[#25D366] transition hover:bg-[#25D366]/25 lg:inline-flex")}
             >
               <MessageCircle size={15} />
-              WhatsApp
+              {preparingShare ? "Preparing…" : "WhatsApp"}
             </button>
           )}
 
@@ -534,6 +558,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
               <TemplateRenderer
                 templateId={previewData.templateId}
                 data={previewData}
+                rubyFrames={rubyFrames}
                 isPreview
                 bypassOpener
                 suppressMusicPlayer={isPublishing || showPublishShareDialog}
@@ -644,6 +669,7 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
                   <TemplateRenderer
                     templateId={previewData.templateId}
                     data={previewData}
+                    rubyFrames={rubyFrames}
                     isPreview
                     bypassOpener
                     suppressMusicPlayer={isPublishing || showPublishShareDialog}
@@ -657,9 +683,9 @@ export function InvitationEditor({ initialData }: InvitationEditorProps) {
       </AnimatePresence>
 
       <WhatsAppShareDialog
-        draft={draft}
-        open={showShareDialog}
-        onClose={() => setShowShareDialog(false)}
+        draft={shareData ?? draft}
+        open={canShare && shareData?.id === draft.id}
+        onClose={() => setShareData(null)}
       />
 
       <PublishShareDialog

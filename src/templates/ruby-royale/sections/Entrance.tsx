@@ -70,7 +70,17 @@ function FirstDance({
       disablePictureInPicture
       aria-label="The curtains open on a first dance"
       onTimeUpdate={(event) => onReveal(event.currentTarget.currentTime >= 2.2)}
-      onEnded={() => setPlaying(false)}
+      onEnded={(event) => {
+        const hero = event.currentTarget.closest("section");
+        const next = hero?.nextElementSibling;
+        setPlaying(false);
+        // Never take over scrolling if the guest moved on during the dance.
+        if (!hero || !next?.matches("[data-assembly-stage]") ||
+            Math.abs(hero.getBoundingClientRect().top) > 16 ||
+            window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        // The studio header scroll padding also applies on full-screen guest routes.
+        window.scrollBy({ top: next.getBoundingClientRect().top, behavior: "smooth" });
+      }}
       onError={() => setPlaying(false)}
     />
   );
