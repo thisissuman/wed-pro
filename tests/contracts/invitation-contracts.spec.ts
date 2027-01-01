@@ -66,6 +66,28 @@ test("Ruby Royale omits events and RSVP but still checks hidden links and venue"
   data.rsvp.formUrl = "javascript:alert(1)";
   expect(validatePublishReadiness(data).map(issue => issue.path)).toEqual(["venue.name", "rsvp.formUrl"]);
 });
+test("Ruby reception survives saving and publishing and can be cleared", async () => {
+  const calls: { name: string; args: Record<string, unknown> }[] = [];
+  const data = fixture();
+  data.templateId = "ruby-royale";
+  data.events = [];
+  expect(normalizeInvitationRow(row(data)).couple.receptionDate).toBeUndefined();
+  data.couple.weddingDate = "2030-04-26";
+  data.couple.receptionDate = "2030-04-27";
+  const saved = await saveInvitationDraft(rpcClient({ data: row(data, 2), error: null }, calls), data);
+  if (!saved.ok) throw new Error(saved.message);
+  expect(calls[0].args.p_content).toMatchObject({ couple: { receptionDate: "2030-04-27" } });
+  const snapshot = { ...row(saved.content, 3), status: "published", published_at: now };
+  const result = await publishInvitation(rpcClient({ data: snapshot, error: null }, calls), saved.content);
+  if (!result.ok) throw new Error(result.message);
+  expect(safeInvitationForRendering(result.content).couple).toMatchObject({
+    weddingDate: "2030-04-26", receptionDate: "2030-04-27",
+  });
+  result.content.couple.receptionDate = undefined;
+  const cleared = normalizeInvitationRow(JSON.parse(JSON.stringify(row(result.content))));
+  expect(cleared.couple.receptionDate).toBeUndefined();
+  expect(validatePublishReadiness(cleared)).toEqual([]);
+});
 test("calendar dates reject rollover and accept past weddings/leap days", () => {
   expect(isCalendarDate("2024-02-29")).toBe(true);
   expect(isCalendarDate("2025-02-29")).toBe(false);

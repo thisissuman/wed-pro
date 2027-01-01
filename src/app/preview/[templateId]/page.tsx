@@ -37,9 +37,10 @@ export default async function PreviewPage({ params }: PreviewPageProps) {
   const { templateId } = await params;
 
   // Override the sample data's templateId with the requested one
+  const sample = createDemoWeddingData(new Date().toISOString());
   const previewData = applyTemplateDefaults(
     {
-      ...createDemoWeddingData(new Date().toISOString()),
+      ...sample,
       templateId,
     },
     templateId,
@@ -51,6 +52,7 @@ export default async function PreviewPage({ params }: PreviewPageProps) {
     previewData.venue = { ...previewData.venue, coordinates: undefined };
     previewData.couple = {
       ...previewData.couple,
+      receptionDate: sample.events.find((event) => event.type === "reception")?.date,
       bride: { ...bride, photo: "/media/ruby-royale/bride.webp" },
       groom: { ...groom, photo: "/media/ruby-royale/groom.webp" },
     };

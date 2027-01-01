@@ -18,6 +18,7 @@ import { CalendarSection, Countdown } from "./sections/CalendarSection";
 import { CoupleSection, StorySection, VenueSection } from "./sections/Details";
 import { ScrollReveals } from "./ScrollReveals";
 import { GlitterShower } from "./GlitterShower";
+import { useCalendarChime } from "./useCalendarChime";
 import "./ruby.css";
 
 const script = Great_Vibes({
@@ -36,6 +37,7 @@ export function RubyRoyaleTemplate({
   const { couple, hero, countdown, story, gallery, venue, blessing, thankYou, music } =
     safeInvitationForRendering(data);
   const playMusic = useRef<() => void>(null);
+  const chime = useCalendarChime();
   const [playing, setPlaying] = useState(false);
   const sections = withEssentialSections(data.sections, data.templateId);
   const names = orderedCouple(couple).map((side) => couple[side].name.trim());
@@ -76,7 +78,9 @@ export function RubyRoyaleTemplate({
             <Letter embedded={bypassOpener} blessing={blessing} greeting={hero.subtitle} />
           )}
           <CalendarSection
+            onReveal={chime.play}
             date={date}
+            receptionDate={couple.receptionDate}
             initials={initials}
             names={names.join(" & ")}
             venue={venue}
@@ -104,6 +108,7 @@ export function RubyRoyaleTemplate({
         </InvitationOpener>
         <MusicPlayer
           playRef={playMusic}
+          onPlayRequest={bypassOpener ? undefined : chime.prepare}
           tapOnly
           music={resolveMusicPlayback(music)}
           embedded={bypassOpener}

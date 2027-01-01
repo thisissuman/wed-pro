@@ -12,6 +12,7 @@ interface TextInputProps {
   value: string;
   onChange: (value: string) => void;
   type?: string;
+  min?: string;
   placeholder?: string;
   inputMode?: "text" | "tel" | "email" | "url" | "numeric" | "decimal";
   helperText?: string;
@@ -24,6 +25,7 @@ export function TextInput({
   value,
   onChange,
   type = "text",
+  min,
   placeholder,
   inputMode,
   helperText,
@@ -40,6 +42,7 @@ export function TextInput({
       </span>
       <input
         type={type}
+        min={min}
         value={value}
         inputMode={inputMode}
         placeholder={placeholder}

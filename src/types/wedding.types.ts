@@ -44,6 +44,8 @@ export interface CoupleData {
   groom: PersonData;
   /** Wedding date — used across hero, countdown, SEO */
   weddingDate?: string;
+  /** Optional Ruby Royale calendar day (YYYY-MM-DD). */
+  receptionDate?: string;
   family?: CoupleFamilyData;
 }
 
