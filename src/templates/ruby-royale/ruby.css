@@ -625,18 +625,88 @@
   position: relative;
   width: min(100%, 25rem);
   margin: auto;
-  background: var(--envelope);
   container-type: inline-size;
   padding-inline: 0;
+}
+/* The original artwork has a printed insert. Show it only behind the lifted note. */
+.ruby-envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--envelope);
+  opacity: 0;
+}
+.ruby-envelope[data-open="true"]::before {
+  opacity: 1;
+}
+.ruby-flap {
+  position: absolute;
+  z-index: 2;
+  bottom: 35cqw;
+  left: 1%;
+  width: 98%;
+  height: 35cqw;
+  border-radius: 1rem;
+  background: linear-gradient(#831d34, #370717);
+  clip-path: polygon(0 0, 100% 0, 100% 12%, 50% 100%, 0 12%);
+  transform-origin: top;
+  pointer-events: none;
+}
+.ruby-flap::before {
+  content: "✦";
+  display: grid;
+  place-items: center;
+  margin: 8cqw auto;
+  width: 12cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  color: #612310;
+  background: radial-gradient(circle at 35% 25%, #fff4c8, #c48a42);
+  box-shadow: inset 0 0 0 3px #ffe3a4, inset 0 0 0 5px #bc803c;
+}
+.ruby-envelope[data-open="true"] .ruby-flap {
+  transform: scaleY(0);
+  opacity: 0;
+}
+.ruby-envelope[data-open="false"] .ruby-flap,
+.ruby-envelope[data-open="false"]::after {
+  translate: 0 -30cqw;
+}
+.ruby-envelope[data-open="false"] .ruby-note {
+  transform: translateY(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruby-envelope::after {
+    transition: translate 1.6s ease-in-out;
+  }
+  .ruby-flap {
+    transition: transform .6s ease-in-out 1.2s, opacity .35s ease 1.2s, translate 1.6s ease-in-out;
+  }
+  .ruby-envelope[data-open="true"] .ruby-flap {
+    transition-delay: .2s, .45s, 0s;
+  }
+  .ruby-envelope::before {
+    transition: opacity .4s ease;
+  }
+  .ruby-envelope[data-open="true"]::before {
+    transition-delay: 1.4s;
+  }
+  .ruby-note {
+    transition: transform 1.6s ease-in-out;
+  }
+  .ruby-envelope[data-open="true"] .ruby-note {
+    transition: transform 2s cubic-bezier(.25,.1,.25,1) .45s;
+  }
 }
 .ruby-envelope::after {
   content: "";
   position: absolute;
   inset: 0;
   background: var(--envelope);
+  z-index: 1;
   clip-path: polygon(
     0 calc(100% - 69cqw),
-    50% calc(100% - 43cqw),
+    50% calc(100% - 37cqw),
     100% calc(100% - 69cqw),
     100% 100%,
     0 100%
@@ -644,6 +714,7 @@
   pointer-events: none;
 }
 .ruby-pocket {
+  position: relative;
   overflow: hidden;
   clip-path: inset(0 0 12cqw);
 }

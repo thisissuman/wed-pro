@@ -183,3 +183,7 @@ Decoded all 200 square WebPs (3,485,976 bytes combined) and inspected circular m
 ### Ruby film replay
 
 Reproduced playback restarting with the viewport still 420px down the page. Replay now returns the opening to view before playback. Four local Chromium and WebKit mobile tests passed for two consecutive restarts and failed film recovery.
+
+### Sealed letter and dance handoff
+
+Inspected the closed, opening and open envelope at 390 × 820. TypeScript, targeted ESLint and eight local Chromium/WebKit mobile cases passed for letter reversal, film errors, replay, fading into the hero, delayed automatic scrolling and manual interruption. No physical phone or live deployment check.

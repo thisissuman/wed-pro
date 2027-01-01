@@ -166,12 +166,12 @@ test("Ruby Royale demo reverses the letter when scrolling back up", async ({ pag
     window.scrollBy({ top: el.getBoundingClientRect().top - innerHeight * fraction, behavior: "instant" }), ratio);
   const lift = () => page.locator(".ruby-note").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
   await position(0.4);
-  await expect.poll(lift).toBeGreaterThan(20);
-  await expect.poll(lift).toBeLessThan(70);
+  await expect(envelope).toHaveAttribute("data-open", "false");
+  await expect.poll(lift).toBeGreaterThan(300);
   await position(0.2);
   await expect.poll(lift).toBeLessThan(1);
   await position(0.85);
-  await expect.poll(lift).toBeGreaterThan(120);
+  await expect.poll(lift).toBeGreaterThan(300);
   await position(0.2);
   await expect.poll(lift).toBeGreaterThan(40);
   await expect.poll(lift).toBeLessThan(1);
@@ -262,4 +262,28 @@ test("Ruby Royale replay brings the film back into view and restarts it twice", 
     expect(await time()).toBeLessThan(3);
     await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
   }
+});
+
+test("Ruby Royale holds the hero after the fade and respects manual scrolling", async ({ page }) => {
+  test.skip(!await page.evaluate(() => Boolean(document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"'))));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/ruby-royale");
+  const open = page.getByRole("button", { name: "Open invitation" });
+  await expect(open).toBeFocused();
+  await open.click();
+  const film = page.locator(".ruby-hero video");
+  const finishDance = async () => {
+    await expect.poll(() => film.evaluate((v: HTMLVideoElement) => v.currentTime)).toBeGreaterThan(0);
+    await film.evaluate((v: HTMLVideoElement) => { v.currentTime = v.duration - 0.15; });
+    await expect(film).toHaveCSS("opacity", "0");
+    expect(await page.evaluate(() => scrollY)).toBeLessThan(2);
+  };
+  await finishDance();
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(100);
+  await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  await page.getByRole("button", { name: "Replay film" }).click();
+  await finishDance();
+  await page.evaluate(() => scrollTo({ top: 90, behavior: "instant" }));
+  await expect(film).toHaveCount(0);
+  expect(await page.evaluate(() => scrollY)).toBe(90);
 });
