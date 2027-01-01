@@ -240,3 +240,26 @@ test("Ruby Royale portrait sequences follow each person in both scroll direction
   await expect(page.locator(".ruby-pair canvas")).toHaveCount(0);
   await expect(page.locator(".ruby-pair img")).toHaveCount(2);
 });
+
+test("Ruby Royale replay brings the film back into view and restarts it twice", async ({ page }) => {
+  test.skip(!await page.evaluate(() => Boolean(document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"'))));
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/ruby-royale");
+  const open = page.getByRole("button", { name: "Open invitation" });
+  await expect(open).toBeFocused();
+  await open.click();
+  const video = page.locator(".ruby-hero video");
+  const time = () => video.evaluate((el: HTMLVideoElement) => el.currentTime);
+  await expect.poll(time).toBeGreaterThan(0);
+  for (let attempt = 0; attempt < 2; attempt++) {
+    await video.evaluate((el: HTMLVideoElement) => { el.currentTime = el.duration - 0.15; });
+    const replay = page.getByRole("button", { name: "Replay film" });
+    await expect(replay).toBeVisible();
+    await replay.evaluate(el => el.scrollIntoView({ block: "center", behavior: "instant" }));
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(50);
+    await replay.click();
+    await expect.poll(time).toBeGreaterThan(0);
+    expect(await time()).toBeLessThan(3);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBeLessThan(2);
+  }
+});

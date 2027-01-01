@@ -137,6 +137,7 @@
   transition: opacity 0.75s ease-out;
 }
 .ruby-film-control {
+  cursor: pointer;
   position: absolute;
   left: 1rem;
   z-index: 2;
@@ -159,6 +160,8 @@
 }
 
 .ruby-assembly {
+  /* The transparent overlap must leave Replay tappable. */
+  pointer-events: none;
   position: relative;
   min-height: 320svh;
 }
