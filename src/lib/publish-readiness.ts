@@ -1,4 +1,7 @@
+import { isCalendarDate, validReceptionDate } from "./reception-date";
+import { validPin } from "./map-pin";
 import type { WeddingData } from "@/types/wedding.types";
+export { isCalendarDate };
 
 export type PublishStep = "wedding-details" | "events" | "venue" | "rsvp" | "media" | "story" | "gallery" | "share-preview";
 export interface PublishIssue { path: string; step: PublishStep; message: string }
@@ -12,12 +15,6 @@ const text = (value: unknown) => typeof value === "string" ? value.trim() : "";
 const placeholders = new Set(["bride", "groom", "bride name", "groom name", "your name", "venue", "venue name", "venue address", "address", "event title"]);
 export const isRealText = (value: unknown) => Boolean(text(value)) && !placeholders.has(text(value).toLowerCase());
 
-export function isCalendarDate(value: unknown): boolean {
-  const raw = text(value);
-  if (!/^\d{4}-\d{2}-\d{2}(T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2}))?$/.test(raw)) return false;
-  const date = new Date(`${raw.slice(0, 10)}T00:00:00Z`);
-  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === raw.slice(0, 10) && Number.isFinite(new Date(raw).getTime());
-}
 export function isSafeInvitationUrl(value: unknown, allowLocal = false): boolean {
   if (value != null && typeof value !== "string") return false;
   const raw = text(value);
@@ -55,6 +52,17 @@ export function validatePublishReadiness(data: WeddingData): PublishIssue[] {
   const coords = data.venue?.coordinates;
   const hasCoordinates = typeof coords?.lat === "number" && Number.isFinite(coords.lat) && Math.abs(coords.lat) <= 90 && typeof coords.lng === "number" && Number.isFinite(coords.lng) && Math.abs(coords.lng) <= 180;
   if (!isRealText(data.venue?.address) && !(text(data.venue?.googleMapLink) && isSafeInvitationUrl(data.venue.googleMapLink)) && !hasCoordinates) add("venue.address", "venue", "Add the venue address, a valid map link, or coordinates.");
+  if (ruby && data.receptionVenue) {
+    const second = data.receptionVenue;
+    if (!validReceptionDate(data.couple?.weddingDate, data.couple?.receptionDate)) {
+      add("couple.receptionDate", "wedding-details", "Set a valid reception date or switch back to the marriage venue.");
+    }
+    if (!isRealText(second.name)) add("receptionVenue.name", "venue", "Add the reception venue name.");
+    if (!isRealText(second.address) && !validPin(second.coordinates) &&
+        !(text(second.googleMapLink) && isSafeInvitationUrl(second.googleMapLink))) {
+      add("receptionVenue.address", "venue", "Add the reception address, a valid map link, or coordinates.");
+    }
+  }
   if (!ruby && data.sections?.showRSVP !== false) {
     if (data.rsvp?.type === "whatsapp") {
       if (!/^\+?[0-9]{10,15}$/.test(text(data.rsvp.whatsappNumber).replace(/[\s-]/g, ""))) add("rsvp.whatsappNumber", "rsvp", "Add a WhatsApp number with country code (10–15 digits).");
@@ -69,6 +77,8 @@ export function validatePublishReadiness(data: WeddingData): PublishIssue[] {
   url(data.couple?.groom?.photo, "couple.groom.photo", "wedding-details");
   url(data.venue?.backgroundImage, "venue.backgroundImage", "venue");
   url(data.venue?.googleMapLink, "venue.googleMapLink", "venue", false);
+  url(data.receptionVenue?.googleMapLink, "receptionVenue.googleMapLink", "venue", false);
+  url(data.receptionVenue?.backgroundImage, "receptionVenue.backgroundImage", "venue");
   url(data.rsvp?.formUrl, "rsvp.formUrl", "rsvp", false);
   url(data.seo?.ogImage, "seo.ogImage", "share-preview");
   url(data.seo?.whatsappPreviewImage, "seo.whatsappPreviewImage", "share-preview");
@@ -86,6 +96,10 @@ export function safeInvitationForRendering(data: WeddingData): WeddingData {
   return { ...data, hero: { ...data.hero, backgroundMedia: media(data.hero.backgroundMedia) }, music: { ...data.music, url: media(data.music.url) },
     couple: { ...data.couple, bride: { ...data.couple.bride, photo: media(data.couple.bride.photo) }, groom: { ...data.couple.groom, photo: media(data.couple.groom.photo) } },
     venue: { ...data.venue, googleMapLink: external(data.venue.googleMapLink), backgroundImage: media(data.venue.backgroundImage) },
+    receptionVenue: data.receptionVenue && {
+      name: text(data.receptionVenue.name), address: text(data.receptionVenue.address),
+      coordinates: data.receptionVenue.coordinates, googleMapLink: external(data.receptionVenue.googleMapLink),
+    },
     rsvp: { ...data.rsvp, formUrl: external(data.rsvp.formUrl) },
     seo: { ...data.seo, ogImage: media(data.seo.ogImage), whatsappPreviewImage: media(data.seo.whatsappPreviewImage) },
     events: data.events.map(e => ({ ...e, googleMapLink: external(e.googleMapLink), backgroundImage: media(e.backgroundImage) })),

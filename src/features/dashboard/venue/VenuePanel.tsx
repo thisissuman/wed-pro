@@ -1,11 +1,15 @@
 "use client";
 
+import { useRef } from "react";
+import { scrollPreviewToSection } from "@/features/dashboard/shared/preview-section-map";
+import { ToggleRow } from "@/features/dashboard/shared/ToggleRow";
+import { validReceptionDate } from "@/lib/reception-date";
 import { EditorPanel } from "@/features/dashboard/shared/EditorPanel";
 import { TextArea, TextInput } from "@/features/dashboard/shared/Inputs";
 import { googlePin, shortMapUrl, validPin } from "@/lib/map-pin";
 import type { useVenuePin } from "./useVenuePin";
 import type { PanelProps } from "@/features/dashboard/shared/types";
-import type { WeddingEvent } from "@/types/wedding.types";
+import type { VenueData, WeddingEvent } from "@/types/wedding.types";
 
 function copyEventToVenue(event: WeddingEvent) {
   return {
@@ -14,9 +18,16 @@ function copyEventToVenue(event: WeddingEvent) {
   };
 }
 
-export function VenuePanel({ draft, update, bare, pin }: PanelProps & { pin: ReturnType<typeof useVenuePin> }) {
-  const { coordinates } = draft.venue;
-  const googleMapLink = draft.venue.googleMapLink ?? "";
+type Pin = ReturnType<typeof useVenuePin>;
+
+export function VenuePanel({ draft, update, bare, pin, receptionPin }: PanelProps & {
+  pin: Pin;
+  receptionPin: Pin;
+}) {
+  const reception = draft.templateId === "ruby-royale" &&
+    Boolean(draft.receptionVenue || validReceptionDate(draft.couple.weddingDate, draft.couple.receptionDate));
+  const previous = useRef<{ id: string; venue: VenueData } | null>(null);
+  const separate = draft.receptionVenue;
   const copyableEvents = draft.events.filter(
     (e) =>
       e.type !== "sangeet" &&
@@ -54,29 +65,63 @@ export function VenuePanel({ draft, update, bare, pin }: PanelProps & { pin: Ret
           </p>
         </div>
       )}
+      {reception && <h3 className="font-heading text-xl text-champagne-gold">Marriage venue</h3>}
+      <VenueFields draft={draft} update={update} field="venue" pin={pin} />
+      {reception && (
+        <div className="space-y-4 border-t border-champagne-gold/20 pt-5">
+          <h3 className="font-heading text-xl text-champagne-gold">Reception venue</h3>
+          <ToggleRow
+            label="Same venue as marriage"
+            description="Turn off to add a separate reception address and map."
+            checked={!separate}
+            onChange={(same) => {
+              if (separate) previous.current = { id: draft.id, venue: separate };
+              const saved = previous.current?.id === draft.id ? previous.current.venue : undefined;
+              update(current => ({
+                ...current,
+                receptionVenue: same ? undefined : saved ?? { name: "", address: "" },
+              }));
+            }}
+          />
+          {separate && <VenueFields draft={draft} update={update} field="receptionVenue" pin={receptionPin} />}
+        </div>
+      )}
+    </>
+  );
+
+  if (bare) return <div className="space-y-4">{content}</div>;
+
+  return <EditorPanel title="Venue">{content}</EditorPanel>;
+}
+
+function VenueFields({ draft, update, field, pin }: PanelProps & {
+  field: "venue" | "receptionVenue";
+  pin: Pin;
+}) {
+  const venue = draft[field];
+  if (!venue) return null;
+  const { coordinates, googleMapLink = "" } = venue;
+  const prefix = field === "venue" ? "" : "Reception ";
+  function edit(key: "name" | "address", value: string) {
+    update(current => current[field]
+      ? { ...current, [field]: { ...current[field], [key]: value } }
+      : current);
+  }
+  return (
+    <div className="space-y-4" onFocusCapture={() => scrollPreviewToSection(field)}>
       <TextInput
-        label="Venue Name" validationPath="venue.name"
-        value={draft.venue.name}
-        onChange={(value) =>
-          update((current) => ({
-            ...current,
-            venue: { ...current.venue, name: value },
-          }))
-        }
+        label={prefix + "Venue Name"} validationPath={field + ".name"}
+        value={venue.name}
+        onChange={(value) => edit("name", value)}
       />
       <TextArea
-        label="Venue Address" validationPath="venue.address"
-        value={draft.venue.address}
-        onChange={(value) =>
-          update((current) => ({
-            ...current,
-            venue: { ...current.venue, address: value },
-          }))
-        }
+        label={prefix + "Venue Address"} validationPath={field + ".address"}
+        value={venue.address}
+        onChange={(value) => edit("address", value)}
       />
       <TextInput
-        label="Google Map Link" validationPath="venue.googleMapLink"
-        value={draft.venue.googleMapLink ?? ""}
+        label={prefix + "Google Map Link"} validationPath={field + ".googleMapLink"}
+        value={venue.googleMapLink ?? ""}
         onChange={pin.changeLink}
         inputMode="url"
         helperText="Paste a Google Maps share link or a latitude, longitude pair."
@@ -95,10 +140,6 @@ export function VenuePanel({ draft, update, bare, pin }: PanelProps & { pin: Ret
           </>
         ) : null}
       </div>
-    </>
+    </div>
   );
-
-  if (bare) return <div className="space-y-4">{content}</div>;
-
-  return <EditorPanel title="Venue">{content}</EditorPanel>;
 }

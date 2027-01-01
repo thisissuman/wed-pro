@@ -13,6 +13,7 @@ export const PANEL_PREVIEW_SECTION: Record<string, string> = {
   events: PREVIEW_SECTION_IDS.events,
   story: PREVIEW_SECTION_IDS.story,
   gallery: PREVIEW_SECTION_IDS.gallery,
+  receptionVenue: PREVIEW_SECTION_IDS.receptionVenue,
   venue: PREVIEW_SECTION_IDS.venue,
   rsvp: PREVIEW_SECTION_IDS.rsvp,
 };

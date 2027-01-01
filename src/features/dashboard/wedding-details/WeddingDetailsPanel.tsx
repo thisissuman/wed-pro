@@ -114,6 +114,7 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
     update((current) => ({
       ...current,
       couple: { ...current.couple, receptionDate: value || undefined },
+      receptionVenue: value ? current.receptionVenue : undefined,
     }));
   }
   const invitationMessage = (
@@ -172,11 +173,13 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
           {ruby && (
             <div>
               <TextInput
-                label="Reception Date (optional)"
+                label="Reception Date (optional)" validationPath="couple.receptionDate"
                 type="date"
                 min={weddingDate?.slice(0, 10)}
                 value={receptionDate ?? ""}
-                helperText="Leave blank to show only the wedding date."
+                helperText={draft.receptionVenue
+                  ? "Clearing this date also removes the separate reception venue."
+                  : receptionDate ? "Choose a different reception location under Venue." : "Leave blank to show only the wedding date."}
                 error={receptionDate && !validReceptionDate(weddingDate, receptionDate)
                   ? "Reception hidden. Choose a valid date on or after the wedding, or clear it."
                   : undefined}

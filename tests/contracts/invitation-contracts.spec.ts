@@ -88,6 +88,33 @@ test("Ruby reception survives saving and publishing and can be cleared", async (
   expect(cleared.couple.receptionDate).toBeUndefined();
   expect(validatePublishReadiness(cleared)).toEqual([]);
 });
+test("Ruby checks a separate venue only when selected and preserves independent pins", () => {
+  const data = fixture();
+  data.templateId = "ruby-royale";
+  data.events = [];
+  data.couple.receptionDate = data.couple.weddingDate;
+  data.venue.coordinates = { lat: 10, lng: 11 };
+  const paths = () => validatePublishReadiness(data).map(issue => issue.path);
+  expect(paths()).toEqual([]);
+  data.receptionVenue = { name: "", address: "" };
+  expect(paths()).toEqual(["receptionVenue.name", "receptionVenue.address"]);
+  data.receptionVenue = { name: "Lake Hall", address: "", coordinates: { lat: 0, lng: 0 } };
+  expect(paths()).toEqual([]);
+  const guest = safeInvitationForRendering(normalizeInvitationRow(row(data)));
+  expect(guest.receptionVenue?.coordinates).toEqual({ lat: 0, lng: 0 });
+  expect(guest.venue.coordinates).toEqual({ lat: 10, lng: 11 });
+  data.receptionVenue.coordinates = { lat: 91, lng: 0 };
+  expect(paths()).toEqual(["receptionVenue.address"]);
+  data.receptionVenue.address = "5 Lake Road";
+  data.receptionVenue.googleMapLink = "javascript:alert(1)";
+  expect(paths()).toEqual(["receptionVenue.googleMapLink"]);
+  expect(safeInvitationForRendering(data).receptionVenue?.googleMapLink).toBeUndefined();
+  data.receptionVenue.googleMapLink = "";
+  data.couple.receptionDate = "2020-01-01";
+  expect(paths()).toEqual(["couple.receptionDate"]);
+  delete data.receptionVenue;
+  expect(paths()).toEqual([]);
+});
 test("calendar dates reject rollover and accept past weddings/leap days", () => {
   expect(isCalendarDate("2024-02-29")).toBe(true);
   expect(isCalendarDate("2025-02-29")).toBe(false);

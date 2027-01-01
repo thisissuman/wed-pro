@@ -293,10 +293,16 @@ test("ruby-royale: select in picker, validate, publish, copy and prepare WhatsAp
   await fill("Bride Name","Asha Shah");
   await fill("Groom Name","Ravi Kapoor");
   await fill("Wedding Date","2032-02-29");
+  await fill("Reception Date (optional)", "2032-03-01");
   await fill("Letter Greeting","Our dear friends");
   await panel(page,"Venue");
   await fill("Venue Name","Jasmine Hall");
   await fill("Venue Address","10 Fixture Road");
+  await fill("Google Map Link", "10,11");
+  await expect(page.getByRole("checkbox", {name:/Same venue as marriage/}).filter({visible:true})).toBeChecked();
+  await page.getByText("Same venue as marriage",{exact:true}).filter({visible:true}).click();
+  await fill("Reception Venue Name","Lake Hall");
+  await fill("Reception Google Map Link","20,21");
   if (mobile) await panel(page,"Optional Sections");
   await button("Publish").click();
   const dialog = page.getByRole("dialog",{name:"Share your link"});
@@ -321,6 +327,12 @@ test("ruby-royale: select in picker, validate, publish, copy and prepare WhatsAp
   expect(guest.ok()).toBe(true);
   const html = await guest.text();
   for (const value of ["Our dear friends","2032-02-29","Jasmine Hall","Asha Shah","Ravi Kapoor"]) expect(html.includes(value),value).toBe(true);
+  expect(html).toContain("Lake Hall");
+  for (const point of ["10%2C11", "20%2C21"]) {
+    expect(html).toContain("destination=" + point);
+    expect(html).toContain("maps?q=" + point);
+    expect(html).toContain("location=" + point);
+  }
   expect(html).not.toContain("preview-section-rsvp");
   expect(html).not.toContain("preview-section-events");
 });
