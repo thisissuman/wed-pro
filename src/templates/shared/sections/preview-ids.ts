@@ -13,6 +13,7 @@ export const PREVIEW_SECTION_IDS = {
   events: "preview-section-events",
   story: "preview-section-story",
   gallery: "preview-section-gallery",
+  receptionVenue: "preview-section-reception-venue",
   venue: "preview-section-venue",
   rsvp: "preview-section-rsvp",
 } as const;

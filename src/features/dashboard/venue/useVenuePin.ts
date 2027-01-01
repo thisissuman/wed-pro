@@ -4,11 +4,11 @@ import type { WeddingData } from "@/types/wedding.types";
 import type { DraftUpdater } from "../shared/types";
 
 // Keep the lookup alive when the owner changes editor panels or opens mobile preview.
-export function useVenuePin(draft: WeddingData | null, update: DraftUpdater) {
+export function useVenuePin(draft: WeddingData | null, update: DraftUpdater, field: "venue" | "receptionVenue" = "venue") {
   const [lookup, setLookup] = useState<{ id: string; link: string }>();
   const [failure, setFailure] = useState("");
   const id = draft?.id;
-  const link = draft?.venue.googleMapLink ?? "";
+  const link = draft?.[field]?.googleMapLink ?? "";
   const pending = !!lookup && lookup.id === id && lookup.link === link;
 
   function changeLink(input: string, retry = false) {
@@ -18,10 +18,12 @@ export function useVenuePin(draft: WeddingData | null, update: DraftUpdater) {
     const coordinates = raw ?? googlePin(value);
     setFailure("");
     setLookup(shortMapUrl(value) ? { id, link: value } : undefined);
-    update(current => ({
-      ...current,
-      venue: { ...current.venue, googleMapLink: value, coordinates },
-    }));
+    update(current => {
+      const venue = current[field];
+      return current.id === id && venue
+        ? { ...current, [field]: { ...venue, googleMapLink: value, coordinates } }
+        : current;
+    });
   }
 
   useEffect(() => {
@@ -38,9 +40,12 @@ export function useVenuePin(draft: WeddingData | null, update: DraftUpdater) {
         const coordinates: unknown = response.ok ? await response.json() : null;
         if (!validPin(coordinates)) throw new Error();
         if (controller.signal.aborted) return;
-        update(current => current.id === id && current.venue.googleMapLink === link
-          ? { ...current, venue: { ...current.venue, coordinates } }
-          : current);
+        update(current => {
+          const venue = current[field];
+          return current.id === id && venue && venue.googleMapLink === link
+            ? { ...current, [field]: { ...venue, coordinates } }
+            : current;
+        });
       } catch {
         if (!controller.signal.aborted) setFailure(link);
       } finally {
@@ -48,7 +53,7 @@ export function useVenuePin(draft: WeddingData | null, update: DraftUpdater) {
       }
     }, 350);
     return () => { clearTimeout(timer); controller.abort(); };
-  }, [id, link, pending, update]);
+  }, [field, id, link, pending, update]);
 
   return { changeLink, pending, failed: !!link && failure === link };
 }

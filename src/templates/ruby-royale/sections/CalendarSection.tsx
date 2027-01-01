@@ -7,6 +7,7 @@ import { calendarLabel, calendarPages, calendarRange, type CalendarEntry } from 
 import { isCalendarDate } from "@/lib/publish-readiness";
 import { PREVIEW_SECTION_IDS } from "@/templates/shared/sections/preview-ids";
 import type { CountdownSectionContract } from "@/templates/shared/sections/types";
+import { venueDestination } from "../venue";
 import type { VenueData } from "@/types/wedding.types";
 
 export function Countdown({ countdown }: CountdownSectionContract) {
@@ -118,6 +119,7 @@ interface CalendarProps {
   receptionDate?: string;
   names: string;
   venue: VenueData;
+  receptionVenue?: VenueData;
 }
 
 export function CalendarSection({ date, receptionDate, ...props }: CalendarProps) {
@@ -135,11 +137,12 @@ function CalendarLink({ entry, names, venue }: Pick<CalendarProps, "names" | "ve
   entry: CalendarEntry;
 }) {
   const { date, label } = entry;
+  const { location, details } = venueDestination(venue);
   const params = new URLSearchParams({
     action: "TEMPLATE",
     text: `${label === "Reception" ? "Reception" : "Wedding"} of ${names}`,
     dates: calendarRange(date),
-    location: [venue.name, venue.address].filter(Boolean).join(", "),
+    location, details,
   });
 
   const link = (
@@ -168,7 +171,7 @@ function CalendarLink({ entry, names, venue }: Pick<CalendarProps, "names" | "ve
 }
 
 function CalendarBook({
-  entries, initials, names, venue, embedded, onReveal,
+  entries, initials, names, venue, receptionVenue, embedded, onReveal,
 }: Omit<CalendarProps, "date" | "receptionDate"> & { entries: CalendarEntry[] }) {
   const track = useRef<HTMLElement>(null);
   const reduced = usePrefersReducedMotion();
@@ -217,7 +220,12 @@ function CalendarBook({
         </div>
         <div className="ruby-save">
           {entries.map((entry) => (
-            <CalendarLink key={entry.label ?? "wedding"} entry={entry} venue={venue} names={names} />
+            <CalendarLink
+              key={entry.label ?? "wedding"}
+              entry={entry}
+              venue={entry.label === "Reception" && receptionVenue ? receptionVenue : venue}
+              names={names}
+            />
           ))}
         </div>
       </div>

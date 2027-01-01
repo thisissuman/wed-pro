@@ -145,6 +145,7 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
   );
 
   const venuePin = useVenuePin(draft, update);
+  const receptionPin = useVenuePin(draft, update, "receptionVenue");
 
   const goToMobileStep = useCallback((nextIndex: number) => {
     const clamped = Math.min(Math.max(nextIndex, 0), editorSteps.length - 1);
@@ -161,7 +162,7 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
 
   const publish = async () => {
     if (publicationBusy) return;
-    if (venuePin.pending) { toast.error("Wait for the venue pin to finish loading."); return; }
+    if (venuePin.pending || receptionPin.pending) { toast.error("Wait for the venue pin to finish loading."); return; }
     setValidationAttempted(true);
     if (readiness.length) { toast.error("Review the publish checklist", "Open an item below to finish your invitation."); return; }
     const invitationId = draft?.id;
@@ -262,7 +263,7 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
       case "gallery":
         return <GalleryEditorPanel draft={draft} update={update} bare />;
       case "venue":
-        return <VenuePanel pin={venuePin} draft={draft} update={update} bare />;
+        return <VenuePanel pin={venuePin} receptionPin={receptionPin} draft={draft} update={update} bare />;
       case "rsvp":
         return <RsvpPanel draft={draft} update={update} bare />;
       case "share-preview":

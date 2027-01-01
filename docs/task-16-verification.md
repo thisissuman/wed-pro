@@ -201,3 +201,9 @@ A temporary local fixture paired Wedding Details with the embedded template in C
 ### Ruby calendar spotlight and bell
 
 TypeScript, ESLint, production build, 28 contracts and six local mobile Chromium/WebKit browser checks passed. Verified the Web Audio oscillators start on a running context at reveal, stay silent on small scroll reversals and paused music, and rearm after music resumes and the calendar rewinds. Checked shadow fade, reduced-motion layout, and calendar actions. Inspected 390 × 844 captures during and after the reveal. Fixed a WebKit issue with the flipped sheet covering the heading. A temporary 26th/27th fixture was removed before building. An offline render of the isolated bell peaked at 0.104 and finished in silence. No physical-device listening or deployment check.
+
+### Ruby Royale separate reception venue
+
+TypeScript, ESLint, production build, 30 contracts and four local mobile Chromium/WebKit preview cases passed. A temporary local editor fixture on both engines verified the shared default, separate fields, pin changes, out-of-order short-link responses, a stale lookup superseded by a new pin, address fallback, same-day and cross-month events, clearing the date and switching back to one map. Compared the iframe, directions and Google Calendar destinations. The fixture simulated Google map frames and the short-link endpoint and was removed before building.
+
+Nine checks passed in disposable in-memory PGlite using the repository's readiness helpers, prior Ruby validator and new migration. Covered shared and separate locations, invalid coordinates, unsafe URLs, earlier reception dates and a non-Ruby event requirement. Extended the authenticated provider test but did not run it on a hosted target. No hosted migration, real-device Google app or deployment verification.

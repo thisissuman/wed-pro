@@ -6,6 +6,7 @@ import { MotionConfig } from "framer-motion";
 import { InvitationOpener } from "@/components/invitation-opener";
 import { resolveMusicPlayback } from "@/lib/default-music";
 import { withEssentialSections } from "@/lib/invitations";
+import { validReceptionDate } from "@/lib/reception-date";
 import { safeInvitationForRendering } from "@/lib/publish-readiness";
 import { TemplateThemeProvider } from "../shared/theme/ThemeProvider";
 import { GallerySection } from "../royal/sections/GallerySection";
@@ -34,7 +35,7 @@ export function RubyRoyaleTemplate({
   bypassOpener,
   suppressMusicPlayer,
 }: TemplateProps) {
-  const { couple, hero, countdown, story, gallery, venue, blessing, thankYou, music } =
+  const { couple, hero, countdown, story, gallery, venue, receptionVenue, blessing, thankYou, music } =
     safeInvitationForRendering(data);
   const playMusic = useRef<() => void>(null);
   const chime = useCalendarChime();
@@ -46,6 +47,8 @@ export function RubyRoyaleTemplate({
     .filter(Boolean)
     .join(" & ");
   const date = couple.weddingDate || countdown.targetDate?.slice(0, 10);
+
+  const separate = validReceptionDate(date, couple.receptionDate) ? receptionVenue : undefined;
 
   return (
     <TemplateThemeProvider
@@ -84,13 +87,19 @@ export function RubyRoyaleTemplate({
             initials={initials}
             names={names.join(" & ")}
             venue={venue}
+            receptionVenue={separate}
             embedded={bypassOpener}
           />
           <ScrollReveals embedded={bypassOpener}>
             {sections.showCouple !== false && <CoupleSection couple={couple} embedded={bypassOpener} />}
             {sections.showStory !== false && <StorySection story={story} />}
             {sections.showGallery && <GallerySection gallery={gallery} externalReveal />}
-            {sections.showVenue && <VenueSection venue={venue} embedded={bypassOpener} />}
+            {sections.showVenue && (
+              <>
+                <VenueSection venue={venue} embedded={bypassOpener} event={separate ? "Marriage" : undefined} />
+                {separate && <VenueSection venue={separate} embedded={bypassOpener} event="Reception" />}
+              </>
+            )}
             {(sections.showCountdown !== false || sections.showThankYou !== false) && (
               <footer className="ruby-end">
                 {sections.showCountdown !== false && <Countdown countdown={countdown} />}

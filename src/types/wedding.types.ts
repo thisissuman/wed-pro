@@ -246,6 +246,8 @@ export interface WeddingData {
   events: WeddingEvent[];
   gallery: GalleryData;
   venue: VenueData;
+  /** Ruby Royale uses the marriage venue when this override is absent. */
+  receptionVenue?: VenueData;
   countdown: CountdownData;
   rsvp: RSVPData;
   blessing: BlessingData;

@@ -1,9 +1,8 @@
 import Image from "next/image";
 import { useState } from "react";
 import { MapPin } from "lucide-react";
-import { validPin } from "@/lib/map-pin";
+import { venueDestination } from "../venue";
 import { isValidDisplayUrl } from "@/lib/media-url";
-import { isRealText, isSafeInvitationUrl } from "@/lib/publish-readiness";
 import { PREVIEW_SECTION_IDS } from "@/templates/shared/sections/preview-ids";
 import type {
   CoupleSectionContract,
@@ -88,21 +87,20 @@ export function StorySection({ story }: StorySectionContract) {
   );
 }
 
-export function VenueSection({ venue, embedded }: VenueSectionContract & { embedded?: boolean }) {
-  const { coordinates, googleMapLink, name, address } = venue;
-  const point = validPin(coordinates) ? coordinates : undefined;
-  const query = point ? `${point.lat},${point.lng}` : [name, address].filter(isRealText).join(", ");
-  const url = point
-    ? `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(query)}`
-    : googleMapLink || (query && `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`);
+export function VenueSection({ venue, embedded, event }: VenueSectionContract & {
+  embedded?: boolean;
+  event?: "Marriage" | "Reception";
+}) {
+  const { name, address } = venue;
+  const { pin, query, directions } = venueDestination(venue);
   const [requested, setRequested] = useState("");
   return (
-    <section id={PREVIEW_SECTION_IDS.venue} className="ruby-section ruby-venue">
-      <h2>The venue</h2>
+    <section id={event === "Reception" ? PREVIEW_SECTION_IDS.receptionVenue : PREVIEW_SECTION_IDS.venue} className="ruby-section ruby-venue">
+      <h2>{event ? `${event} venue` : "The venue"}</h2>
       <h3>{name}</h3>
       <p>{address}</p>
       {query &&
-        (embedded && !point && requested !== query ? (
+        (embedded && !pin && requested !== query ? (
           <button type="button" className="ruby-action" onClick={() => setRequested(query)}>
             Preview Google Map
           </button>
@@ -110,12 +108,12 @@ export function VenueSection({ venue, embedded }: VenueSectionContract & { embed
           <iframe
             loading="lazy"
             referrerPolicy="no-referrer"
-            title={`Google Map of ${name}`}
+            title={`Google Map of ${name}${event ? " – " + event : ""}`}
             src={`https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed&z=15`}
           />
         ))}
-      {url && isSafeInvitationUrl(url) && (
-        <a className="ruby-action inline-flex" href={url} target="_blank" rel="noopener noreferrer">
+      {directions && (
+        <a className="ruby-action inline-flex" href={directions} aria-label={event ? `Get directions to ${event.toLowerCase()} venue` : undefined} target="_blank" rel="noopener noreferrer">
           <MapPin size={16} />
           Get directions
         </a>

@@ -1,5 +1,23 @@
 import { expect, test } from "@playwright/test";
 import { calendarLabel, calendarPages, calendarRange } from "../../src/templates/ruby-royale/calendar";
+import { venueDestination } from "../../src/templates/ruby-royale/venue";
+
+test("Ruby maps, routes and calendar locations use the same destination", () => {
+  const hall = { name: "Lake & Garden", address: "10 Main Road" };
+  const pinned = venueDestination({ ...hall, googleMapLink: "https://www.google.com/maps?q=-30,0" });
+  expect(pinned.details).toContain(hall.address);
+  const street = venueDestination(hall);
+  for (const location of [pinned, street]) {
+    expect(new URL(location.directions).searchParams.get("destination")).toBe(location.query);
+    expect(location.location).toBe(location.query);
+    expect(location.details).toContain(location.directions);
+  }
+  expect(pinned.query).toBe("-30,0");
+  expect(street.query).toBe("Lake & Garden, 10 Main Road");
+  const legacy = venueDestination({ ...hall, googleMapLink: "https://maps.app.goo.gl/Test" });
+  expect(legacy.directions).toBe("https://maps.app.goo.gl/Test");
+  expect(venueDestination({ ...hall, googleMapLink: "javascript:alert(1)" })).toEqual(street);
+});
 
 test("Ruby groups marriage and reception on one page with independent all-day dates", () => {
   const pages = calendarPages("2027-01-26T19:00:00+05:30", "2027-01-27");
