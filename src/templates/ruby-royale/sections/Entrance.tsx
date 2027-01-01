@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { usePrefersReducedMotion } from "@/templates/royal/hooks/usePrefersReducedMotion";
 import { RotateCcw } from "lucide-react";
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CoupleData } from "@/types/wedding.types";
@@ -51,10 +51,46 @@ function FirstDance({
     preference.addEventListener("change", finish);
     // A stalled connection or blocked inline playback must never strand guests.
     const timeout = window.setTimeout(finish, 15000);
+    const hero = video.closest("section");
+    const fadeMs = 850;
+    const holdMs = 1500;
+    let handoff: number | undefined;
+    let manual = false;
+    const cancelScroll = () => { manual = true; };
+    const onKey = (event: KeyboardEvent) => {
+      if (["ArrowDown", "ArrowUp", "PageDown", "PageUp", "Home", "End", " "].includes(event.key)) cancelScroll();
+    };
+    const ended = () => {
+      window.clearTimeout(timeout);
+      if (preference.matches) return finish();
+      // Keep the final video frame over the already mounted hero while it fades.
+      video.animate([{ opacity: 1 }, { opacity: 0 }], {
+        duration: fadeMs, easing: "ease-in-out", fill: "forwards",
+      });
+      handoff = window.setTimeout(() => {
+        finish();
+        const next = hero?.nextElementSibling;
+        if (manual || preference.matches || document.hidden || !hero ||
+            !next?.matches("[data-assembly-stage]") ||
+            Math.abs(hero.getBoundingClientRect().top) > 16) return;
+        window.scrollBy({ top: next.getBoundingClientRect().top, behavior: "smooth" });
+      }, fadeMs + holdMs);
+    };
+    video.addEventListener("ended", ended);
+    window.addEventListener("scroll", cancelScroll, { passive: true });
+    window.addEventListener("wheel", cancelScroll, { passive: true });
+    window.addEventListener("touchmove", cancelScroll, { passive: true });
+    window.addEventListener("keydown", onKey);
     void video.play().catch(finish);
     return () => {
       active = false;
       window.clearTimeout(timeout);
+      window.clearTimeout(handoff);
+      video.removeEventListener("ended", ended);
+      window.removeEventListener("scroll", cancelScroll);
+      window.removeEventListener("wheel", cancelScroll);
+      window.removeEventListener("touchmove", cancelScroll);
+      window.removeEventListener("keydown", onKey);
       preference.removeEventListener("change", finish);
       video.pause();
     };
@@ -70,17 +106,6 @@ function FirstDance({
       disablePictureInPicture
       aria-label="The curtains open on a first dance"
       onTimeUpdate={(event) => onReveal(event.currentTarget.currentTime >= 2.2)}
-      onEnded={(event) => {
-        const hero = event.currentTarget.closest("section");
-        const next = hero?.nextElementSibling;
-        setPlaying(false);
-        // Never take over scrolling if the guest moved on during the dance.
-        if (!hero || !next?.matches("[data-assembly-stage]") ||
-            Math.abs(hero.getBoundingClientRect().top) > 16 ||
-            window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-        // The studio header scroll padding also applies on full-screen guest routes.
-        window.scrollBy({ top: next.getBoundingClientRect().top, behavior: "smooth" });
-      }}
       onError={() => setPlaying(false)}
     />
   );
@@ -151,31 +176,36 @@ export function Letter({ blessing, greeting, embedded }: BlessingSectionContract
   embedded?: boolean;
 }) {
   const envelope = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({
-    target: envelope,
-    offset: ["start 0.92", "start 0.22"],
-  });
-  // Ease both directions so a quick swipe cannot snap the letter open.
-  const reveal = useSpring(scrollYProgress, {
-    stiffness: 32,
-    damping: 12,
-    restDelta: 0.0005,
-    restSpeed: 0.003,
-  });
-  const y = useTransform(reveal, [0, 1], ["55cqw", "0cqw"]);
+  const reduced = usePrefersReducedMotion();
+  const [opened, setOpened] = useState(false);
+  useLayoutEffect(() => {
+    const element = envelope.current;
+    if (!element || embedded || reduced) return;
+    const check = () => {
+      const top = element.getBoundingClientRect().top / window.innerHeight;
+      // Separate opening and closing thresholds prevent jitter on small scrolls.
+      if (top <= 0.34) setOpened(true);
+      else if (top >= 0.52) setOpened(false);
+    };
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    window.addEventListener("resize", check);
+    return () => {
+      window.removeEventListener("scroll", check);
+      window.removeEventListener("resize", check);
+    };
+  }, [embedded, reduced]);
   return (
     <section className="ruby-letter" id={PREVIEW_SECTION_IDS.blessing}>
-      <div ref={envelope} className="ruby-envelope">
+      <div ref={envelope} className="ruby-envelope" data-open={embedded || reduced || opened}>
+        <div className="ruby-flap" aria-hidden="true" />
         <div className="ruby-pocket">
-          <motion.blockquote
-            className="ruby-note"
-            style={{ y: embedded ? 0 : y }}
-          >
+          <blockquote className="ruby-note">
             <Image src="/media/ruby-royale/pearl-pin.webp" alt="" width={58} height={41} />
             <strong>{greeting?.trim() || "Dear family & friends"}</strong>
             <p>{blessing.message}</p>
             {blessing.from && <cite>{blessing.from}</cite>}
-          </motion.blockquote>
+          </blockquote>
         </div>
       </div>
     </section>
