@@ -2,7 +2,7 @@
 /* eslint-disable @next/next/no-img-element -- sequence poster must stay byte-identical to the extracted WebP frame */
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { FastForward } from "lucide-react";
+import { isValidDisplayUrl } from "@/lib/media-url";
 import { usePrefersReducedMotion } from "@/templates/royal/hooks/usePrefersReducedMotion";
 
 const FRAME_COUNT = 100;
@@ -112,7 +112,7 @@ function drawCover(
   context.restore();
 }
 
-export function PaperAssemblySection({ basePath, embedded = false }: { basePath: string; embedded?: boolean }) {
+function useFrameSequence(basePath: string, embedded: boolean, portrait: boolean) {
   const sectionRef = useRef<HTMLElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -195,6 +195,7 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
     const now = performance.now();
     first.lastUsed = now;
     drawCover(context, first.image, width, height, 1);
+    canvas.dataset.frame = String(first.index);
 
     const second = upper === lower ? undefined : nearest(upper);
     if (second && second.index !== first.index && blend > 0.01) {
@@ -314,7 +315,7 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
 
   useEffect(() => {
     if (staticMode || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const section = sectionRef.current;
+    const section = portrait ? stageRef.current : sectionRef.current;
     if (!section) return;
 
     const root = getScrollRoot(section);
@@ -324,10 +325,14 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
     const aborts = abortsRef.current;
 
     const updateTarget = () => {
+      if (!activeRef.current) return;
       const viewport = getViewport(root);
       const rect = section.getBoundingClientRect();
-      const travel = Math.max(rect.height - (stageRef.current?.parentElement?.getBoundingClientRect().height || viewport.height), 1);
-      const progress = clamp((viewport.top - rect.top) / travel);
+      // Keep the face in view during the action. Each portrait has its own scroll range.
+      const progress = portrait
+        ? clamp((viewport.top + viewport.height * 0.82 - rect.top - rect.height / 2) / (viewport.height * 0.64))
+        : clamp((viewport.top - rect.top) / Math.max(rect.height -
+            (stageRef.current?.parentElement?.getBoundingClientRect().height || viewport.height), 1));
       const nextFrame = Math.round(progress * (FRAME_COUNT - 1)) + 1;
       directionRef.current = nextFrame >= frameRef.current ? 1 : -1;
       frameRef.current = nextFrame;
@@ -354,8 +359,9 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
         activeRef.current = entry.isIntersecting;
         if (entry.isIntersecting) {
           measure();
-        } else if (rafRef.current !== null) {
-          window.cancelAnimationFrame(rafRef.current);
+        } else {
+          if (rafRef.current !== null) window.cancelAnimationFrame(rafRef.current);
+          if (portrait) evictCache(5);
           rafRef.current = null;
         }
       },
@@ -401,14 +407,39 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
       cache.clear();
       hasDrawnRef.current = false;
     };
-  }, [draw, loadWindow, scheduleTick, staticMode]);
+  }, [draw, evictCache, loadWindow, portrait, scheduleTick, staticMode]);
 
-  const skipSection = () => {
-    sectionRef.current?.nextElementSibling?.scrollIntoView({
-      behavior: reducedMotion ? "auto" : "smooth",
-      block: "start",
-    });
-  };
+  return { sectionRef, stageRef, canvasRef, progressBarRef, hintRef, canvasReady, staticMode };
+}
+
+// Temporary shared portraits. Replace these sequences with generic artwork before wider release.
+export function CouplePortrait({ side, name, photo, embedded = false }: {
+  side: "bride" | "groom";
+  name: string;
+  photo?: string;
+  embedded?: boolean;
+}) {
+  const basePath = `/media/ruby-royale/portraits-v1/${side}`;
+  const { stageRef, canvasRef, canvasReady, staticMode } = useFrameSequence(basePath, embedded, true);
+  const [failed, setFailed] = useState<string>();
+  const fallback = photo && photo !== failed && isValidDisplayUrl(photo) ? photo : frameUrl(basePath, 80);
+  return (
+    <div ref={stageRef} className="ruby-photo ruby-couple-portrait" data-side={side} data-ready={canvasReady && !staticMode || undefined}>
+      <img
+        alt={name}
+        src={fallback}
+        loading="lazy"
+        decoding="async"
+        onError={() => setFailed(photo)}
+      />
+      {!staticMode && <canvas ref={canvasRef} aria-hidden="true" />}
+    </div>
+  );
+}
+
+export function PaperAssemblySection({ basePath, embedded = false }: { basePath: string; embedded?: boolean }) {
+  const { sectionRef, stageRef, canvasRef, progressBarRef, hintRef, canvasReady, staticMode } =
+    useFrameSequence(basePath, embedded, false);
 
   if (staticMode) {
     return (
@@ -453,15 +484,6 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
             <span ref={progressBarRef} className="ruby-assembly__bar" />
           </span>
         </div>
-        <button
-          type="button"
-          className="ruby-assembly__skip"
-          onClick={skipSection}
-          aria-label="Skip scroll animation"
-        >
-          <FastForward size={15} aria-hidden="true" />
-          <span>Skip</span>
-        </button>
       </div>
     </section>
   );

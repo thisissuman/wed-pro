@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useImperativeHandle, type Ref, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Pause, Play } from "lucide-react";
 import type { MusicPlayerContract } from "@/templates/shared/sections/types";
@@ -25,6 +25,7 @@ interface MusicPlayerProps extends MusicPlayerContract {
   /** Hide and stop playback (e.g. during publish / share dialog). */
   suppressed?: boolean;
   tapOnly?: boolean;
+  playRef?: Ref<() => void>;
 }
 
 /**
@@ -39,6 +40,7 @@ function MusicPlayerInner({
   embedded = false,
   suppressed = false,
   tapOnly = false,
+  playRef,
 }: MusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -164,6 +166,14 @@ function MusicPlayerInner({
       cleanupInteraction?.();
     };
   }, [embedded, music.url, loadFailed, suppressed, syncPlayingState, tapOnly]);
+
+  // Stay in the opener's user gesture so mobile browsers can allow audible playback.
+  useImperativeHandle(playRef, () => () => {
+    const audio = audioRef.current;
+    if (!audio || suppressed || !audio.paused) return;
+    audio.muted = false;
+    void audio.play().then(syncPlayingState).catch(syncPlayingState);
+  }, [suppressed, syncPlayingState]);
 
   if (suppressed || !music.url || loadFailed || !isLikelyAudioUrl(music.url)) return null;
 

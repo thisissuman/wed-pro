@@ -192,7 +192,7 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
               value={draft.couple.groom.photo ?? ""}
               folder={`wed-pro/${draft.id}/couple/groom`}
               aspect={1}
-              helperText="Square crop fits the circular portrait frame."
+              helperText={ruby ? "Used for the static preview and reduced motion. The animated portrait is built into Ruby Royale." : "Square crop fits the circular portrait frame."}
               onChange={(value) =>
                 update((current) => ({
                   ...current,
@@ -251,7 +251,7 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
               value={draft.couple.bride.photo ?? ""}
               folder={`wed-pro/${draft.id}/couple/bride`}
               aspect={1}
-              helperText="Square crop fits the circular portrait frame."
+              helperText={ruby ? "Used for the static preview and reduced motion. The animated portrait is built into Ruby Royale." : "Square crop fits the circular portrait frame."}
               onChange={(value) =>
                 update((current) => ({
                   ...current,

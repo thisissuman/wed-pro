@@ -157,3 +157,25 @@ Ran an isolated production build against a disposable local Supabase stack with 
 Local production build, typecheck, lint, 21 contract checks and 18 mobile Chromium/WebKit Ruby demo checks passed. The old static URL and malformed ticket returned 404. A local simulated published snapshot served all 100 byte-identical frames and excluded a different invitation ID. Invalid numbers and expired or malformed paths returned 404. Both browser engines passed scrolling to the end, skipping to the letter and reduced-motion poster checks. A separate Chromium test intercepted authentication and draft creation and verified reserved and ordinary picker IDs. No real draft was created or published. Production bundling, actual guest links and device playback remain unverified.
 
 PR #22 initially stopped at Chromium installation on Ubuntu 26.04. Pinned CI to Ubuntu 24.04 and supplied explicit route parameters for pre-build type checking. Local TypeScript and targeted ESLint passed.
+
+### Temporary Ruby Royale default animation
+
+The demo and all Ruby invitations now use the 100 public assembly-v4 frames. This supersedes the earlier invitation-only display rule. Replace these personal frames with a generic animation before wider release. All files matched the private originals. Targeted ESLint and two local mobile Chromium checks passed for reduced motion, animation loading and skipping to the letter.
+
+### Ruby opening and guest footer polish
+
+Removed the two visible Ruby skip controls by request. Replay, ordinary scrolling, film failure recovery and reduced motion remain available. Guest routes now omit the studio navigation offsets. TypeScript, lint, 21 contracts and the production build passed. Parallel dev runs showed intermittent WebKit opener, gallery, media and focus failures. All 18 Ruby cases passed serially on the optimized build in mobile Chromium and WebKit, including reverse scrolling and music control. A simulated published guest snapshot at 393 × 698 had zero body bottom padding and a footer edge within 0.2 CSS pixels of the viewport bottom in both engines. Audio time advanced after opening. Physical phones and production links were not tested.
+
+### Venue pin resolution
+
+Local TypeScript, ESLint and 24 contract checks passed. A temporary editor fixture in Chromium and WebKit verified identical preview and destination parameters, direct links, pasted pairs, simulated short-link success and failure, stale replies and clearing. The local endpoint returned 400 for an unrelated domain and 401 for a signed-out short-link request. No real Google share URL, provider-backed save, published guest navigation or physical device was verified for this change.
+
+### Ruby scroll timing
+
+Ruby guest pages and full previews now trigger reveals 18% inside each viewport edge, capped at 150 CSS pixels. Photos and captions enter independently. Embedded editing and reduced motion show static content. TypeScript and targeted ESLint passed. Four targeted local mobile Chromium/WebKit tests passed after waiting for opener focus, including letter reversal, partial opacity during portrait and story entry, re-entry from above and switching to reduced motion. Physical phone timing remains unverified.
+
+The slower Ruby letter reveal passed local mobile Chromium and WebKit checks for partial lift, full opening, reverse movement and reopening.
+
+### Ruby couple portrait videos
+
+Decoded all 200 square WebPs (3,485,976 bytes combined) and inspected circular mobile captures at the start, middle and close-up of both clips. Six targeted Chromium/WebKit checks passed on the local dev build, covering forward and backward frames, reduced motion, letter reversal and story reveal timing. TypeScript and lint passed. No live device or deployment check.

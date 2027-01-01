@@ -20,7 +20,7 @@ export function ChromeBodyClass() {
     const isTemplateRoute = pathname === "/template";
 
     const showMarketingChrome =
-      !isEditRoute && !isAuthRoute && !isPreviewRoute && !isTemplateRoute;
+      !isEditRoute && !isAuthRoute && !isPreviewRoute && !isTemplateRoute && !pathname.startsWith("/w/");
 
     const showMobileBottomNav =
       showMarketingChrome && !isEditRoute;
