@@ -179,3 +179,7 @@ The slower Ruby letter reveal passed local mobile Chromium and WebKit checks for
 ### Ruby couple portrait videos
 
 Decoded all 200 square WebPs (3,485,976 bytes combined) and inspected circular mobile captures at the start, middle and close-up of both clips. Six targeted Chromium/WebKit checks passed on the local dev build, covering forward and backward frames, reduced motion, letter reversal and story reveal timing. TypeScript and lint passed. No live device or deployment check.
+
+### Ruby film replay
+
+Reproduced playback restarting with the viewport still 420px down the page. Replay now returns the opening to view before playback. Four local Chromium and WebKit mobile tests passed for two consecutive restarts and failed film recovery.

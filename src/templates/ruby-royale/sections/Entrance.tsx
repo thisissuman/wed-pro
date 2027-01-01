@@ -1,7 +1,7 @@
 import Image from "next/image";
 import { motion, useScroll, useSpring, useTransform } from "framer-motion";
 import { RotateCcw } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import type { CoupleData } from "@/types/wedding.types";
 import { isValidDisplayUrl } from "@/lib/media-url";
 import { PREVIEW_SECTION_IDS } from "@/templates/shared/sections/preview-ids";
@@ -40,7 +40,7 @@ function FirstDance({
   onReveal: (visible: boolean) => void;
 }) {
   const ref = useRef<HTMLVideoElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const video = ref.current;
     if (!video) return;
     let active = true;
@@ -131,7 +131,9 @@ export function HeroSection({
         <button
           type="button"
           className="ruby-film-control"
-          onClick={() => {
+          onClick={(event) => {
+            // Replay can be tapped while only the bottom of the film is visible.
+            event.currentTarget.closest("section")?.scrollIntoView({ block: "start", behavior: "instant" });
             setRevealed(false);
             setPlaying(true);
           }}
