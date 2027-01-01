@@ -228,7 +228,29 @@
     linear-gradient(#21040de6, #550d2230 25%, transparent 58%, #35031333 76%, #21040def);
 
 }
+.ruby-swipe {
+  display: grid;
+  justify-items: center;
+  color: #ffdb96;
+}
+.ruby-swipe svg:first-child {
+  margin: -2px 4px -4px 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ruby-swipe {
+    animation: ruby-swipe-up 1.85s ease-in-out infinite;
+  }
+}
+@keyframes ruby-swipe-up {
+  0%, 100% { transform: translateY(4px); opacity: 0; }
+  18% { transform: translateY(4px); opacity: 1; }
+  65% { transform: translateY(-4px); opacity: 1; }
+  85% { transform: translateY(-4px); opacity: 0; }
+}
 .ruby-assembly__hint {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
   position: absolute;
   z-index: 3;
   left: 50%;

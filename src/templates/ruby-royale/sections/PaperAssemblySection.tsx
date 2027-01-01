@@ -1,6 +1,7 @@
 "use client";
 /* eslint-disable @next/next/no-img-element -- sequence poster must stay byte-identical to the extracted WebP frame */
 
+import { ChevronUp, Pointer } from "lucide-react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isValidDisplayUrl } from "@/lib/media-url";
 import { usePrefersReducedMotion } from "@/templates/royal/hooks/usePrefersReducedMotion";
@@ -419,7 +420,7 @@ export function CouplePortrait({ side, name, photo, embedded = false }: {
   photo?: string;
   embedded?: boolean;
 }) {
-  const basePath = `/media/ruby-royale/portraits-v1/${side}`;
+  const basePath = `/media/ruby-royale/portraits-v2/${side}`;
   const { stageRef, canvasRef, canvasReady, staticMode } = useFrameSequence(basePath, embedded, true);
   const [failed, setFailed] = useState<string>();
   const fallback = photo && photo !== failed && isValidDisplayUrl(photo) ? photo : frameUrl(basePath, 80);
@@ -478,6 +479,10 @@ export function PaperAssemblySection({ basePath, embedded = false }: { basePath:
           <canvas ref={canvasRef} aria-hidden="true" className="ruby-assembly__canvas" />
           <div className="ruby-assembly__shade" aria-hidden="true" />
           <p ref={hintRef} className="ruby-assembly__hint" aria-hidden="true">
+            <span className="ruby-swipe">
+              <ChevronUp size={14} />
+              <Pointer size={20} strokeWidth={1.7} />
+            </span>
             Scroll to reveal
           </p>
           <span className="ruby-assembly__track" aria-hidden="true">

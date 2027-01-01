@@ -187,3 +187,7 @@ Reproduced playback restarting with the viewport still 420px down the page. Repl
 ### Sealed letter and dance handoff
 
 Inspected the closed, opening and open envelope at 390 × 820. TypeScript, targeted ESLint and eight local Chromium/WebKit mobile cases passed for letter reversal, film errors, replay, fading into the hero, delayed automatic scrolling and manual interruption. No physical phone or live deployment check.
+
+Ruby swipe hint — verified the animated gold pointer at 390 × 844 in local Chromium and checked that the hint fades out on scroll. TypeScript and targeted ESLint passed.
+
+Ruby portrait framing v2 — re-exported both original clips with a wider crop and softened side extensions. All 200 WebPs decoded at 576 × 576. Inspected mobile Chromium captures at 393 px viewport width, retaining the original 297 px circles.
