@@ -26,6 +26,8 @@ interface MusicPlayerProps extends MusicPlayerContract {
   suppressed?: boolean;
   tapOnly?: boolean;
   playRef?: Ref<() => void>;
+  /** Let a template unlock its own sound effects in the same user gesture. */
+  onPlayRequest?: (audio: HTMLAudioElement) => void;
 }
 
 /**
@@ -41,6 +43,7 @@ function MusicPlayerInner({
   suppressed = false,
   tapOnly = false,
   playRef,
+  onPlayRequest,
 }: MusicPlayerProps) {
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -173,7 +176,8 @@ function MusicPlayerInner({
     if (!audio || suppressed || !audio.paused) return;
     audio.muted = false;
     void audio.play().then(syncPlayingState).catch(syncPlayingState);
-  }, [suppressed, syncPlayingState]);
+    onPlayRequest?.(audio);
+  }, [onPlayRequest, suppressed, syncPlayingState]);
 
   if (suppressed || !music.url || loadFailed || !isLikelyAudioUrl(music.url)) return null;
 
@@ -193,6 +197,7 @@ function MusicPlayerInner({
         .play()
         .then(syncPlayingState)
         .catch(() => setIsPlaying(false));
+      onPlayRequest?.(audio);
     } else {
       audio.pause();
       syncPlayingState();

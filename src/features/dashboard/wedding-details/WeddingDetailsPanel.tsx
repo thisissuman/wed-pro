@@ -7,6 +7,7 @@ import { scrollPreviewToSection } from "@/features/dashboard/shared/preview-sect
 import { SelectInput, TextArea, TextInput } from "@/features/dashboard/shared/Inputs";
 import { ToggleRow } from "@/features/dashboard/shared/ToggleRow";
 import { validateHashtag, validateWeddingDate } from "@/lib/validate-editor";
+import { validReceptionDate } from "@/lib/reception-date";
 import type { PanelProps } from "@/features/dashboard/shared/types";
 import type { ParentDisplayOrder, PersonData } from "@/types/wedding.types";
 
@@ -108,6 +109,13 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
     });
 
   const ruby = draft.templateId === "ruby-royale";
+  const { weddingDate, receptionDate } = draft.couple;
+  function setReceptionDate(value: string) {
+    update((current) => ({
+      ...current,
+      couple: { ...current.couple, receptionDate: value || undefined },
+    }));
+  }
   const invitationMessage = (
     <TextArea
       label={ruby ? "Letter Greeting" : "Invitation Message"}
@@ -141,10 +149,10 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
         </div>
       </div>
 
-      <div onFocusCapture={() => scrollPreviewToSection("wedding-details")}>
+      <div onFocusCapture={() => scrollPreviewToSection(ruby ? "calendar" : "wedding-details")}>
         <SectionDivider
           title="Invitation"
-          description={ruby ? "The date appears on the wedding calendar." : "Hero message and wedding date shown at the top of your invite."}
+          description={ruby ? "Choose which dates guests see on the calendar." : "Hero message and wedding date shown at the top of your invite."}
         />
         <div className="mt-4 space-y-4">
           {!ruby && invitationMessage}
@@ -161,6 +169,30 @@ export function WeddingDetailsPanel({ draft, update, bare }: PanelProps) {
               }))
             }
           />
+          {ruby && (
+            <div>
+              <TextInput
+                label="Reception Date (optional)"
+                type="date"
+                min={weddingDate?.slice(0, 10)}
+                value={receptionDate ?? ""}
+                helperText="Leave blank to show only the wedding date."
+                error={receptionDate && !validReceptionDate(weddingDate, receptionDate)
+                  ? "Reception hidden. Choose a valid date on or after the wedding, or clear it."
+                  : undefined}
+                onChange={setReceptionDate}
+              />
+              {receptionDate && (
+                <button
+                  type="button"
+                  className="min-h-11 text-xs text-champagne-gold underline underline-offset-4"
+                  onClick={() => setReceptionDate("")}
+                >
+                  Clear reception date
+                </button>
+              )}
+            </div>
+          )}
           <TextInput
             label="Wedding Hashtag"
             value={draft.weddingHashtag ?? ""}

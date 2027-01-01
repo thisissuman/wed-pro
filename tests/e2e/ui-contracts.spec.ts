@@ -15,11 +15,16 @@ for (const template of ["royal", "floral-elegance", "royal-3d-cinema", "ruby-roy
         await expect(opener).toBeVisible();
         const seal = page.getByRole("button", { name: /open (the wedding )?invitation/i });
         await expect(seal).toBeEnabled();
-        await seal.focus(); await expect(seal).toBeFocused(); await seal.press("Enter");
+        // Ruby's modal focuses the seal after hydration. Forcing focus can send
+        // Enter to the server-rendered button before its handler is attached.
+        if (template !== "ruby-royale") await seal.focus();
+        await expect(seal).toBeFocused();
+        await seal.press("Enter");
         await expect(opener).toHaveCount(0);
         if (template === "ruby-royale") {
           await expect(page.locator(".ruby-hero video, .ruby-leaf, .ruby-shower, .ruby-hero time, .ruby-hero canvas")).toHaveCount(0);
-          await expect(page.locator(".ruby-calendar time")).toBeVisible();
+          await expect(page.locator(".ruby-calendar time")).toHaveCount(2);
+          await expect(page.locator(".ruby-date-row > span")).toHaveText(["Marriage", "Reception"]);
           await expect(page.locator(".ruby-assembly--static img")).toHaveAttribute(
             "src", "/media/ruby-royale/assembly-v4/f_100.webp",
           );
@@ -117,8 +122,9 @@ test("Ruby Royale opens from the picker and turns to the wedding day", async ({ 
   await page.locator(".ruby-heading h1").click();
   await expect(shower.locator("i").first()).toBeAttached();
   await expect(shower.locator("i")).toHaveCount(0);
-  const calendar = page.locator(".ruby-calendar");
-  const date = await calendar.locator("time").getAttribute("datetime");
+  const calendars = page.locator(".ruby-calendar");
+  const calendar = calendars.first();
+  const date = await calendars.locator("time").first().getAttribute("datetime");
   expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
   await expect(calendar.locator(".ruby-leaf")).toHaveCount(4);
   await calendar.evaluate(el => el.scrollIntoView({ block: "start", behavior: "instant" }));
@@ -127,13 +133,73 @@ test("Ruby Royale opens from the picker and turns to the wedding day", async ({ 
   await calendar.evaluate(el => el.scrollIntoView({ block: "end", behavior: "instant" }));
   await expect(calendar).toHaveAttribute("data-arrived", "true");
   await expect(calendar.locator(".ruby-glitter i").first()).toHaveCount(1);
-  await expect(calendar.locator(".ruby-day")).toHaveText(String(Number(date!.slice(-2))));
-  const calendarUrl = await calendar.getByRole("link", { name: /google calendar/i }).getAttribute("href");
-  expect(new URL(calendarUrl!).searchParams.get("dates")?.split("/")[0]).toBe(date!.replaceAll("-", ""));
+  const next = new Date(date!);
+  next.setUTCDate(next.getUTCDate() + 1);
+  const reception = next.toISOString().slice(0, 10);
+  await expect(calendars).toHaveCount(date!.slice(0, 7) === reception.slice(0, 7) ? 1 : 2);
+  await expect(calendars.locator(".ruby-day")).toHaveText([date!, reception].map(d => String(Number(d.slice(-2)))));
+  await expect(calendars.locator(".ruby-day-reception")).toHaveCount(1);
+  for (const [label, day] of [["Marriage", date!], ["Reception", reception]]) {
+    const row = calendars.locator(".ruby-date-row").filter({ hasText: label });
+    await expect(row.locator("time")).toHaveAttribute("datetime", day);
+    const link = row.getByRole("link", { name: `Add ${label} to Google Calendar` });
+    const url = new URL((await link.getAttribute("href"))!);
+    expect(url.searchParams.get("dates")?.split("/")[0]).toBe(day.replaceAll("-", ""));
+    expect((await link.boundingBox())!.width).toBeGreaterThanOrEqual(44);
+  }
   await expect(page.locator(".ruby-pair img")).toHaveCount(2);
   await expect(page.locator(".ruby-venue iframe")).toHaveAttribute("src", /^https:\/\/www\.google\.com\/maps\?/);
   await expect(page.locator(".ruby-venue img, #preview-section-events, #preview-section-rsvp")).toHaveCount(0);
   await expect(page.locator(".ruby-end h2")).toHaveText(["Until we meet", "With love"]);
+});
+
+test("Ruby Royale spotlights the dates and chimes only with music on", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.addInitScript(() => {
+    const start = OscillatorNode.prototype.start;
+    OscillatorNode.prototype.start = function (when) {
+      if (this.context.state === "running") performance.mark("bell-partial");
+      start.call(this, when);
+    };
+  });
+  const sounds = () => page.evaluate(() => performance.getEntriesByName("bell-partial").length);
+  await page.goto("/preview/ruby-royale");
+  const open = page.getByRole("button", { name: "Open invitation" });
+  await expect(open).toBeFocused();
+  await open.click();
+  const pause = page.getByRole("button", { name: "Pause music" });
+  await expect(pause).toBeVisible();
+  const calendar = page.locator(".ruby-calendar").first();
+  const scroll = async (progress: number) => {
+    await calendar.evaluate((el, target) => {
+      const top = el.getBoundingClientRect().top + target * (el.clientHeight - innerHeight);
+      window.scrollBy({ top, behavior: "instant" });
+    }, progress);
+    await expect(calendar).toHaveAttribute("data-arrived", String(progress >= 0.81));
+  };
+  await scroll(0.4);
+  expect(await sounds()).toBe(0);
+  await scroll(0.95);
+  await expect.poll(sounds).toBeGreaterThan(0);
+  const first = await sounds();
+  const shade = () => calendar.locator(".ruby-stack > .ruby-paper").evaluate(
+    el => Number(getComputedStyle(el, "::after").opacity),
+  );
+  await expect.poll(shade).toBeGreaterThan(0.5);
+  await expect(calendar.locator(".ruby-leaf").first()).toHaveCSS("opacity", "0");
+  await expect.poll(shade).toBe(0);
+  await scroll(0.74);
+  await scroll(0.95);
+  expect(await sounds()).toBe(first);
+  await pause.click();
+  await scroll(0.3);
+  await scroll(0.95);
+  expect(await sounds()).toBe(first);
+  await page.getByRole("button", { name: "Play music" }).click();
+  await expect(pause).toBeVisible();
+  await scroll(0.3);
+  await scroll(0.95);
+  await expect.poll(sounds).toBeGreaterThan(first);
 });
 
 test("Ruby Royale reveals the invitation when the film request fails", async ({ page }) => {

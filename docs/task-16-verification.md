@@ -191,3 +191,13 @@ Inspected the closed, opening and open envelope at 390 × 820. TypeScript, targe
 Ruby swipe hint — verified the animated gold pointer at 390 × 844 in local Chromium and checked that the hint fades out on scroll. TypeScript and targeted ESLint passed.
 
 Ruby portrait framing v2 — re-exported both original clips with a wider crop and softened side extensions. All 200 WebPs decoded at 576 × 576. Inspected mobile Chromium captures at 393 px viewport width, retaining the original 297 px circles.
+
+### Ruby Royale optional reception
+
+TypeScript, ESLint, the production build, 28 contract tests and 12 local Playwright cases passed. The browser run covered the animated calendar and reduced motion at 320, 360 and 1280 px in mobile Chromium, desktop Chromium and mobile WebKit. One initial WebKit run timed out opening the invitation. The keyboard test now waits for the modal to set focus before pressing Enter. All 12 passed on rerun.
+
+A temporary local fixture paired Wedding Details with the embedded template in Chromium and WebKit using Los Angeles and Kiritimati timezones. Verified 26th/27th, same-day entries with one marker, end-of-year rollover, leap day, Google Calendar date ranges, clearing, a wedding moved past the reception and the field hidden on Royal. Inspected mobile captures including September at 320 px and moved the calendar icons away from the floating music control. Removed the fixture before building. Save and publication used mocked RPC responses. No live database, physical phone or deployment checks.
+
+### Ruby calendar spotlight and bell
+
+TypeScript, ESLint, production build, 28 contracts and six local mobile Chromium/WebKit browser checks passed. Verified the Web Audio oscillators start on a running context at reveal, stay silent on small scroll reversals and paused music, and rearm after music resumes and the calendar rewinds. Checked shadow fade, reduced-motion layout, and calendar actions. Inspected 390 × 844 captures during and after the reveal. Fixed a WebKit issue with the flipped sheet covering the heading. A temporary 26th/27th fixture was removed before building. An offline render of the isolated bell peaked at 0.104 and finished in silence. No physical-device listening or deployment check.
