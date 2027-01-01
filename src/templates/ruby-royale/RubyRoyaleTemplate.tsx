@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Great_Vibes } from "next/font/google";
 import { MotionConfig } from "framer-motion";
 import { InvitationOpener } from "@/components/invitation-opener";
@@ -16,6 +16,7 @@ import { Cover, HeroSection, Letter, orderedCouple } from "./sections/Entrance";
 import { PaperAssemblySection } from "./sections/PaperAssemblySection";
 import { CalendarSection, Countdown } from "./sections/CalendarSection";
 import { CoupleSection, StorySection, VenueSection } from "./sections/Details";
+import { ScrollReveals } from "./ScrollReveals";
 import { GlitterShower } from "./GlitterShower";
 import "./ruby.css";
 
@@ -34,6 +35,7 @@ export function RubyRoyaleTemplate({
 }: TemplateProps) {
   const { couple, hero, countdown, story, gallery, venue, blessing, thankYou, music } =
     safeInvitationForRendering(data);
+  const playMusic = useRef<() => void>(null);
   const [playing, setPlaying] = useState(false);
   const sections = withEssentialSections(data.sections, data.templateId);
   const names = orderedCouple(couple).map((side) => couple[side].name.trim());
@@ -56,7 +58,10 @@ export function RubyRoyaleTemplate({
           isPreviewMode={isPreview}
           bypassOpener={bypassOpener}
           cover={<Cover initials={initials} />}
-          onCoverActivate={() => setPlaying(sections.showHero !== false)}
+          onCoverActivate={(reducedMotion) => {
+            playMusic.current?.();
+            setPlaying(!reducedMotion && sections.showHero !== false);
+          }}
         >
           {!bypassOpener && <GlitterShower />}
           {sections.showHero !== false && (
@@ -68,7 +73,7 @@ export function RubyRoyaleTemplate({
             embedded={bypassOpener}
           />
           {sections.showBlessing !== false && blessing.message && (
-            <Letter blessing={blessing} greeting={hero.subtitle} />
+            <Letter embedded={bypassOpener} blessing={blessing} greeting={hero.subtitle} />
           )}
           <CalendarSection
             date={date}
@@ -77,28 +82,31 @@ export function RubyRoyaleTemplate({
             venue={venue}
             embedded={bypassOpener}
           />
-          {sections.showCouple !== false && <CoupleSection couple={couple} />}
-          {sections.showStory !== false && <StorySection story={story} />}
-          {sections.showGallery && <GallerySection gallery={gallery} />}
-          {sections.showVenue && <VenueSection venue={venue} embedded={bypassOpener} />}
-          {(sections.showCountdown !== false || sections.showThankYou !== false) && (
-            <footer className="ruby-end">
-              {sections.showCountdown !== false && <Countdown countdown={countdown} />}
-              {sections.showThankYou !== false && (
-                <>
-                  <h2>With love</h2>
-                  <p>{thankYou.message}</p>
-                  <strong>{names.join(" & ")}</strong>
-                  {data.weddingHashtag && <p>{data.weddingHashtag}</p>}
-                </>
-              )}
-            </footer>
-          )}
+          <ScrollReveals embedded={bypassOpener}>
+            {sections.showCouple !== false && <CoupleSection couple={couple} embedded={bypassOpener} />}
+            {sections.showStory !== false && <StorySection story={story} />}
+            {sections.showGallery && <GallerySection gallery={gallery} externalReveal />}
+            {sections.showVenue && <VenueSection venue={venue} embedded={bypassOpener} />}
+            {(sections.showCountdown !== false || sections.showThankYou !== false) && (
+              <footer className="ruby-end">
+                {sections.showCountdown !== false && <Countdown countdown={countdown} />}
+                {sections.showThankYou !== false && (
+                  <div className="ruby-closing">
+                    <h2>With love</h2>
+                    <p>{thankYou.message}</p>
+                    <strong>{names.join(" & ")}</strong>
+                    {data.weddingHashtag && <p>{data.weddingHashtag}</p>}
+                  </div>
+                )}
+              </footer>
+            )}
+          </ScrollReveals>
         </InvitationOpener>
         <MusicPlayer
+          playRef={playMusic}
           tapOnly
           music={resolveMusicPlayback(music)}
-          embedded={isPreview}
+          embedded={bypassOpener}
           suppressed={suppressMusicPlayer}
           invitationId={data.id}
         />

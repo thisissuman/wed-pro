@@ -51,6 +51,7 @@ import { useInvitationPersistence } from "./useInvitationPersistence";
 import { useInvitationEditorStore } from "@/stores/invitation-editor-store";
 import { WeddingDetailsPanel } from "@/features/dashboard/wedding-details/WeddingDetailsPanel";
 import { EventsPanel } from "@/features/dashboard/events/EventsPanel";
+import { useVenuePin } from "@/features/dashboard/venue/useVenuePin";
 import { VenuePanel } from "@/features/dashboard/venue/VenuePanel";
 import { RsvpPanel } from "@/features/dashboard/rsvp/RsvpPanel";
 import { StoryEditorPanel } from "@/features/dashboard/story/StoryEditorPanel";
@@ -143,6 +144,8 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
     [updateDraft]
   );
 
+  const venuePin = useVenuePin(draft, update);
+
   const goToMobileStep = useCallback((nextIndex: number) => {
     const clamped = Math.min(Math.max(nextIndex, 0), editorSteps.length - 1);
     setMobileStepIndex(clamped);
@@ -158,6 +161,7 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
 
   const publish = async () => {
     if (publicationBusy) return;
+    if (venuePin.pending) { toast.error("Wait for the venue pin to finish loading."); return; }
     setValidationAttempted(true);
     if (readiness.length) { toast.error("Review the publish checklist", "Open an item below to finish your invitation."); return; }
     const invitationId = draft?.id;
@@ -258,7 +262,7 @@ export function InvitationEditor({ initialData, rubyFrames }: InvitationEditorPr
       case "gallery":
         return <GalleryEditorPanel draft={draft} update={update} bare />;
       case "venue":
-        return <VenuePanel draft={draft} update={update} bare />;
+        return <VenuePanel pin={venuePin} draft={draft} update={update} bare />;
       case "rsvp":
         return <RsvpPanel draft={draft} update={update} bare />;
       case "share-preview":

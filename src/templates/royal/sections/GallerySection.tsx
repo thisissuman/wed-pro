@@ -12,9 +12,10 @@ import type { GalleryData } from "@/types/wedding.types";
 
 interface GallerySectionProps {
   gallery: GalleryData;
+  externalReveal?: boolean;
 }
 
-export function GallerySection({ gallery }: GallerySectionProps) {
+export function GallerySection({ gallery, externalReveal }: GallerySectionProps) {
   const images = gallery.images
     .slice()
     .sort((a, b) => a.order - b.order)
@@ -48,8 +49,8 @@ export function GallerySection({ gallery }: GallerySectionProps) {
       <section id={PREVIEW_SECTION_IDS.gallery} className="px-6 py-16 md:py-24">
         <div className="max-w-4xl mx-auto">
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            whileInView={{ opacity: 1, y: 0 }}
+            initial={externalReveal ? undefined : { opacity: 0, y: 15 }}
+            whileInView={externalReveal ? undefined : { opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.5 }}
             className="text-center mb-12"
@@ -67,8 +68,8 @@ export function GallerySection({ gallery }: GallerySectionProps) {
               <motion.button
                 key={image.id}
                 type="button"
-                initial={{ opacity: 0, scale: 0.95 }}
-                whileInView={{ opacity: 1, scale: 1 }}
+                initial={externalReveal ? undefined : { opacity: 0, scale: 0.95 }}
+                whileInView={externalReveal ? undefined : { opacity: 1, scale: 1 }}
                 viewport={{ once: true, margin: "-30px" }}
                 transition={{ duration: 0.5, delay: i * 0.06 }}
                 onClick={() => setActiveIndex(i)}

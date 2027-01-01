@@ -2,6 +2,8 @@
 
 import { EditorPanel } from "@/features/dashboard/shared/EditorPanel";
 import { TextArea, TextInput } from "@/features/dashboard/shared/Inputs";
+import { googlePin, shortMapUrl, validPin } from "@/lib/map-pin";
+import type { useVenuePin } from "./useVenuePin";
 import type { PanelProps } from "@/features/dashboard/shared/types";
 import type { WeddingEvent } from "@/types/wedding.types";
 
@@ -9,11 +11,12 @@ function copyEventToVenue(event: WeddingEvent) {
   return {
     name: event.venue?.trim() || event.title,
     address: event.address?.trim() ?? "",
-    googleMapLink: event.googleMapLink?.trim() ?? "",
   };
 }
 
-export function VenuePanel({ draft, update, bare }: PanelProps) {
+export function VenuePanel({ draft, update, bare, pin }: PanelProps & { pin: ReturnType<typeof useVenuePin> }) {
+  const { coordinates } = draft.venue;
+  const googleMapLink = draft.venue.googleMapLink ?? "";
   const copyableEvents = draft.events.filter(
     (e) =>
       e.type !== "sangeet" &&
@@ -34,6 +37,7 @@ export function VenuePanel({ draft, update, bare }: PanelProps) {
                 type="button"
                 onClick={() => {
                   const copied = copyEventToVenue(event);
+                  pin.changeLink(event.googleMapLink?.trim() ?? "", true);
                   update((current) => ({
                     ...current,
                     venue: { ...current.venue, ...copied },
@@ -73,15 +77,24 @@ export function VenuePanel({ draft, update, bare }: PanelProps) {
       <TextInput
         label="Google Map Link" validationPath="venue.googleMapLink"
         value={draft.venue.googleMapLink ?? ""}
-        onChange={(value) =>
-          update((current) => ({
-            ...current,
-            venue: { ...current.venue, googleMapLink: value },
-          }))
-        }
+        onChange={pin.changeLink}
         inputMode="url"
-        helperText="Guests open this in Google Maps from the venue section."
+        helperText="Paste a Google Maps share link or a latitude, longitude pair."
       />
+      <div role="status" className="text-sm leading-relaxed">
+        {pin.pending ? "Finding the venue pin…" : validPin(coordinates) ? (
+          <p>Pin found at {coordinates.lat}, {coordinates.lng}. Check the location in Preview.</p>
+        ) : googleMapLink.trim() ? (
+          <>
+            <p>{pin.failed ? "Could not resolve this link." : "No exact pin selected."} The address preview may differ from the link. Drop a pin in Google Maps and paste its coordinates here.</p>
+            {(shortMapUrl(googleMapLink) || googlePin(googleMapLink)) && (
+              <button type="button" className="min-h-11 underline" onClick={() => pin.changeLink(googleMapLink, true)}>
+                Find pin from link
+              </button>
+            )}
+          </>
+        ) : null}
+      </div>
     </>
   );
 

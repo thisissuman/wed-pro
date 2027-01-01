@@ -13,7 +13,7 @@ export interface InvitationOpenerProps {
   variant?: OpenerVariant;
   /** Keep template-specific artwork in the selected lazy runtime. */
   cover?: React.ReactNode;
-  onCoverActivate?: () => void;
+  onCoverActivate?: (reducedMotion: boolean) => void;
   primaryColor?: string;
   secondaryColor?: string;
   onComplete?: () => void;
@@ -88,7 +88,7 @@ export function InvitationOpener({
       // ignore
     }
     if (cover || reducedMotion) {
-      if (cover && !reducedMotion && !skip) onCoverActivate?.();
+      if (cover && !skip) onCoverActivate?.(reducedMotion);
       setVisible(false);
       onComplete?.();
     }

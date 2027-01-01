@@ -139,6 +139,8 @@
 .ruby-film-control {
   position: absolute;
   left: 1rem;
+  z-index: 2;
+  min-height: 44px;
   top: min(147cqw, calc(89svh - 3rem));
   display: inline-flex;
   align-items: center;
@@ -261,29 +263,6 @@
   transform-origin: left center;
   background: linear-gradient(90deg, #d7a55b, #ffe7b8);
 }
-.ruby-assembly__skip {
-  position: absolute;
-  z-index: 4;
-  bottom: max(1rem, env(safe-area-inset-bottom));
-  left: max(1rem, env(safe-area-inset-left));
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
-  min-height: 44px;
-  min-width: 44px;
-  padding: 0 0.95rem;
-  border-radius: 999px;
-  border: 1px solid #ffe3b85c;
-  background: #23010aca;
-  color: var(--template-on-image);
-  font: 500 0.78rem/1 var(--font-body);
-  cursor: pointer;
-}
-.ruby-assembly__skip:focus-visible {
-  outline: 2px solid #ffe3b8;
-  outline-offset: 2px;
-}
 @container template-preview (min-width: 620px) {
   .ruby-assembly__sticky .ruby-assembly__frame {
     width: min(100%, 56.25svh);
@@ -366,7 +345,7 @@
   object-fit: cover;
 }
 .ruby-pair .ruby-photo {
-  width: min(75%, 14rem);
+  width: min(86%, 19rem);
   aspect-ratio: 1;
   border: 3px solid #f9ddaa;
   border-radius: 50%;
@@ -374,6 +353,20 @@
     0 0 0 10px #621426,
     0 0 0 11px #eac88a77,
     0 15px 40px #110207ab;
+}
+
+.ruby-couple-portrait :is(img, canvas) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.ruby-couple-portrait canvas {
+  opacity: 0;
+  transition: opacity 0.32s ease;
+}
+.ruby-couple-portrait[data-ready] canvas {
+  opacity: 1;
 }
 
 /* Keep a single background behind the film and every textile edge. */
@@ -730,10 +723,10 @@
   margin: 2rem auto 0;
 }
 .ruby-end {
-  padding-block: 8rem 11rem;
+  padding-block: clamp(4rem, 12svh, 7rem) calc(5rem + env(safe-area-inset-bottom));
   text-shadow: 0 2px 8px #190207;
 }
-.ruby-end::before {
+.ruby .ruby-end::before {
   mask-image: linear-gradient(transparent, black 24%);
   background:
     linear-gradient(#19020780, #19020755),
@@ -799,5 +792,27 @@
   }
   .ruby-leaf {
     display: none;
+  }
+}
+
+/* Let each photo and caption reach the reading area before it settles. */
+@media (prefers-reduced-motion: no-preference) {
+  .ruby .ruby-reveal-ready {
+    transition: opacity 1.15s ease-in-out, translate 1.4s cubic-bezier(.22,.55,.22,1),
+      scale 1.5s cubic-bezier(.22,.55,.22,1);
+  }
+  .ruby [data-ruby-reveal="below"]:not(:focus-within),
+  .ruby [data-ruby-reveal="above"]:not(:focus-within) {
+    opacity: .16;
+    translate: 0 2rem;
+  }
+  .ruby [data-ruby-reveal="above"]:not(:focus-within) {
+    translate: 0 -2rem;
+  }
+  .ruby .ruby-photo[data-ruby-reveal]:not([data-ruby-reveal="visible"]) {
+    scale: .91;
+  }
+  .ruby [data-ruby-reveal]:focus-within {
+    transition: none;
   }
 }

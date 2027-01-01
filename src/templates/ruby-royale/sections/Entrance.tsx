@@ -1,6 +1,6 @@
 import Image from "next/image";
-import { motion } from "framer-motion";
-import { RotateCcw, SkipForward } from "lucide-react";
+import { motion, useScroll, useSpring, useTransform } from "framer-motion";
+import { RotateCcw } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import type { CoupleData } from "@/types/wedding.types";
 import { isValidDisplayUrl } from "@/lib/media-url";
@@ -127,32 +127,47 @@ export function HeroSection({
           <span>{couple[second].name}</span>
         </h1>
       </div>
-      <button
-        type="button"
-        className="ruby-film-control"
-        onClick={() => {
-          setRevealed(false);
-          setPlaying(!playing);
-        }}
-      >
-        {playing ? <SkipForward size={16} /> : <RotateCcw size={16} />}
-        {playing ? "Skip film" : "Replay film"}
-      </button>
+      {!playing && (
+        <button
+          type="button"
+          className="ruby-film-control"
+          onClick={() => {
+            setRevealed(false);
+            setPlaying(true);
+          }}
+        >
+          <RotateCcw size={16} />
+          Replay film
+        </button>
+      )}
     </section>
   );
 }
 
-export function Letter({ blessing, greeting }: BlessingSectionContract & { greeting?: string }) {
+export function Letter({ blessing, greeting, embedded }: BlessingSectionContract & {
+  greeting?: string;
+  embedded?: boolean;
+}) {
+  const envelope = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({
+    target: envelope,
+    offset: ["start 0.92", "start 0.22"],
+  });
+  // Ease both directions so a quick swipe cannot snap the letter open.
+  const reveal = useSpring(scrollYProgress, {
+    stiffness: 32,
+    damping: 12,
+    restDelta: 0.0005,
+    restSpeed: 0.003,
+  });
+  const y = useTransform(reveal, [0, 1], ["55cqw", "0cqw"]);
   return (
     <section className="ruby-letter" id={PREVIEW_SECTION_IDS.blessing}>
-      <div className="ruby-envelope">
+      <div ref={envelope} className="ruby-envelope">
         <div className="ruby-pocket">
           <motion.blockquote
             className="ruby-note"
-            initial={{ y: "55cqw" }}
-            whileInView={{ y: "0cqw" }}
-            viewport={{ once: true, amount: "some" }}
-            transition={{ duration: 1.85, ease: [0.33, 0, 0.18, 1] }}
+            style={{ y: embedded ? 0 : y }}
           >
             <Image src="/media/ruby-royale/pearl-pin.webp" alt="" width={58} height={41} />
             <strong>{greeting?.trim() || "Dear family & friends"}</strong>

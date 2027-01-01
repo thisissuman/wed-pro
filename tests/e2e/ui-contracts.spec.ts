@@ -15,7 +15,7 @@ for (const template of ["royal", "floral-elegance", "royal-3d-cinema", "ruby-roy
         await expect(opener).toBeVisible();
         const seal = page.getByRole("button", { name: /open (the wedding )?invitation/i });
         await expect(seal).toBeEnabled();
-        await seal.focus(); await expect(seal).toBeFocused(); await page.keyboard.press("Enter");
+        await seal.focus(); await expect(seal).toBeFocused(); await seal.press("Enter");
         await expect(opener).toHaveCount(0);
         if (template === "ruby-royale") {
           await expect(page.locator(".ruby-hero video, .ruby-leaf, .ruby-shower, .ruby-hero time, .ruby-hero canvas")).toHaveCount(0);
@@ -40,7 +40,7 @@ for (const template of ["royal", "floral-elegance", "royal-3d-cinema", "ruby-roy
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
         if (template !== "royal-3d-cinema") {
         const photo = page.locator("#preview-section-gallery button").first();
-        await photo.scrollIntoViewIfNeeded(); await photo.focus(); await page.keyboard.press("Enter");
+        await photo.scrollIntoViewIfNeeded(); await photo.press("Enter");
         const gallery = page.getByRole("dialog");
         await expect(gallery).toBeVisible();
         await expect(gallery).toHaveAccessibleName(/gallery/i);
@@ -97,16 +97,16 @@ test("Ruby Royale opens from the picker and turns to the wedding day", async ({ 
   await expect(cover.locator("time")).toHaveCount(0);
   await page.getByRole("button", { name: "Open invitation" }).click();
   await expect(cover).toHaveCount(0);
+  const pause = page.getByRole("button", { name: "Pause music" });
+  await expect(pause).toBeVisible();
+  await pause.click();
   await expect(page.getByRole("button", { name: "Play music" })).toBeVisible();
   const film = page.locator(".ruby-hero video");
   if (await page.evaluate(() => document.createElement("video").canPlayType('video/mp4; codecs="avc1.64001f"'))) {
     await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
     await expect(film).toHaveJSProperty("muted", true);
-    await page.getByRole("button", { name: "Skip film" }).click();
-    await expect(film).toHaveCount(0);
-    await page.getByRole("button", { name: "Replay film" }).click();
-    await expect.poll(() => film.evaluate((video: HTMLVideoElement) => video.currentTime)).toBeGreaterThan(0);
-    await page.getByRole("button", { name: "Skip film" }).click();
+    await expect(page.getByRole("button", { name: /skip film/i })).toHaveCount(0);
+    await film.evaluate((el: HTMLVideoElement) => { el.currentTime = 3; });
   }
   await expect(page.locator(".ruby-heading")).toHaveCSS("opacity", "1");
   await expect(page.locator(".ruby-note")).toContainText("Sharma");
@@ -150,15 +150,93 @@ test("Ruby Royale reveals the invitation when the film request fails", async ({ 
   await expect(page.locator(".ruby-note")).toContainText("Sharma");
 });
 
-test("Ruby Royale demo loads the default scroll animation and skips to the letter", async ({ page, request }) => {
+test("Ruby Royale demo reverses the letter when scrolling back up", async ({ page, request }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/preview/ruby-royale");
-  await page.getByRole("button", { name: "Open invitation" }).click();
+  const opener = page.getByRole("button", { name: "Open invitation" });
+  await expect(opener).toBeFocused();
+  await opener.click();
   const stage = page.locator(".ruby-assembly");
   await stage.scrollIntoViewIfNeeded();
   await expect(stage).toHaveAttribute("data-ready", "true");
   await expect(stage.locator("img")).toHaveAttribute("src", "/media/ruby-royale/assembly-v4/f_001.webp");
-  await page.getByRole("button", { name: "Skip scroll animation" }).click();
-  await expect(page.locator(".ruby-note")).toBeInViewport();
+  await expect(page.getByRole("button", { name: /skip/i })).toHaveCount(0);
+  const envelope = page.locator(".ruby-envelope");
+  const position = (ratio: number) => envelope.evaluate((el, fraction) =>
+    window.scrollBy({ top: el.getBoundingClientRect().top - innerHeight * fraction, behavior: "instant" }), ratio);
+  const lift = () => page.locator(".ruby-note").evaluate(el => new DOMMatrix(getComputedStyle(el).transform).m42);
+  await position(0.4);
+  await expect.poll(lift).toBeGreaterThan(20);
+  await expect.poll(lift).toBeLessThan(70);
+  await position(0.2);
+  await expect.poll(lift).toBeLessThan(1);
+  await position(0.85);
+  await expect.poll(lift).toBeGreaterThan(120);
+  await position(0.2);
+  await expect.poll(lift).toBeGreaterThan(40);
+  await expect.poll(lift).toBeLessThan(1);
+  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await expect.poll(() => page.locator(".ruby-end").evaluate(el =>
+    Math.abs(el.getBoundingClientRect().bottom - innerHeight))).toBeLessThan(2);
   expect((await request.get("/api/ruby-frames/invalid/f_100.webp")).status()).toBe(404);
+});
+
+test("Ruby Royale portraits and story wait until visible and replay from both directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/ruby-royale");
+  const open = page.getByRole("button", { name: "Open invitation" });
+  await expect(open).toBeFocused();
+  await open.click();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  for (const selector of [".ruby-pair .ruby-photo", ".ruby-story .ruby-caption"]) {
+    const item = page.locator(selector).first();
+    const move = (ratio: number) => item.evaluate((node, fraction) => {
+      window.scrollBy({ top: node.getBoundingClientRect().top - innerHeight * fraction, behavior: "instant" });
+    }, ratio);
+    await move(0.94);
+    await expect(item).toHaveAttribute("data-ruby-reveal", "below");
+    await expect(item).toHaveCSS("opacity", "0.16");
+    await move(0.42);
+    await expect(item).toHaveAttribute("data-ruby-reveal", "visible");
+    await expect.poll(() => item.evaluate(node => {
+      const opacity = Number(getComputedStyle(node).opacity);
+      return opacity > 0.2 && opacity < 0.95;
+    })).toBe(true);
+    await expect(item).toHaveCSS("opacity", "1");
+    await move(-1);
+    await expect(item).toHaveAttribute("data-ruby-reveal", "above");
+    await move(0.4);
+    await expect(item).toHaveAttribute("data-ruby-reveal", "visible");
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator("[data-ruby-reveal]")).toHaveCount(0);
+});
+
+test("Ruby Royale portrait sequences follow each person in both scroll directions", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("/preview/ruby-royale");
+  const open = page.getByRole("button", { name: "Open invitation" });
+  await expect(open).toBeFocused();
+  await open.click();
+  await expect(open).toHaveCount(0);
+  for (const side of ["groom", "bride"]) {
+    const portrait = page.locator(`.ruby-couple-portrait[data-side="${side}"]`);
+    const frame = async () => Number(await portrait.locator("canvas").getAttribute("data-frame"));
+    const move = (fraction: number) => portrait.evaluate((el, target) => {
+      const box = el.getBoundingClientRect();
+      window.scrollBy({ top: box.top + box.height / 2 - innerHeight * target, behavior: "instant" });
+    }, fraction);
+    await move(0.74);
+    await expect(portrait).toHaveAttribute("data-ready", "true");
+    await expect.poll(frame).toBeLessThan(30);
+    await expect(portrait).toHaveCSS("opacity", "1");
+    expect((await portrait.boundingBox())!.width).toBeGreaterThan(250);
+    await move(0.22);
+    await expect.poll(frame).toBeGreaterThan(85);
+    await move(0.64);
+    await expect.poll(frame).toBeLessThan(40);
+  }
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await expect(page.locator(".ruby-pair canvas")).toHaveCount(0);
+  await expect(page.locator(".ruby-pair img")).toHaveCount(2);
 });
